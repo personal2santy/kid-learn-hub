@@ -96,18 +96,46 @@
           <span id="starCountText" class="font-display font-bold text-amber-800 text-base sm:text-lg">0</span>
         </div>
 
+        <!-- Refresh Library Button (Re-fetches ./config.json with cache-busting) -->
+        <button
+          id="refreshConfigBtn"
+          type="button"
+          title="Reload latest items from config.json"
+          class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all shadow-sm border-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200 active:scale-95"
+        >
+          <span>🔄</span>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+
         <!-- Parent Mode Toggle Button -->
         <button
           id="toggleParentModeBtn"
           type="button"
           class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all shadow-sm border-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 active:scale-95"
         >
-          <span id="parentBtnIcon">🔒</span>
+          <span id="parentBtnIcon">⚙️</span>
           <span id="parentBtnText">Parent Setup</span>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- ==================== CONFIG SOURCE / FALLBACK BANNER ==================== -->
+  <div id="configStatusBanner" class="hidden bg-amber-100/90 border-b-2 border-amber-300 px-4 py-2.5 text-xs sm:text-sm text-amber-950">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-base">💡</span>
+        <span id="configStatusText">Showing built-in sample cards because <code>config.json</code> was not found yet.</span>
+      </div>
+      <button
+        id="bannerOpenSetupBtn"
+        type="button"
+        class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs shadow-sm transition"
+      >
+        Open Parent Setup →
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== PARENT SETUP PANEL (COLLAPSIBLE) ==================== -->
   <section id="parentSetupPanel" class="hidden bg-indigo-50/95 border-b-4 border-indigo-200 shadow-inner">
@@ -116,13 +144,13 @@
       <div class="bg-white rounded-3xl p-5 border-2 border-indigo-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-1">
-            🛠️ Parent & GitHub Hosting Studio
+            🛠️ Parent & GitHub config.json Builder
           </div>
           <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
             Manage Your Kid's Learning Library
           </h2>
           <p class="text-sm text-slate-600 mt-1 max-w-2xl">
-            Add files from your GitHub repo (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">media/story.pdf</code>) or upload files from your device to test immediately. When ready for GitHub Pages, click <strong>Export config.json</strong> and commit it next to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">index.html</code>!
+            Add cards pointing to files in your GitHub repo (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">media/story.pdf</code>) or direct <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">https://</code> URLs. Then download or copy <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">config.json</code> and upload it next to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">index.html</code>!
           </p>
         </div>
 
@@ -141,23 +169,42 @@
           </label>
 
           <button
+            id="copyConfigBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-display font-semibold text-sm border-2 border-indigo-300 transition active:scale-95 flex items-center gap-1.5"
+          >
+            <span>📋</span>
+            <span>Copy JSON</span>
+          </button>
+
+          <button
             id="exportConfigBtn"
             type="button"
             class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm sm:text-base shadow-md border-2 border-indigo-700 transition active:scale-95 flex items-center gap-2"
           >
             <span>💾</span>
-            <span>Export config.json</span>
+            <span>Download config.json</span>
           </button>
         </div>
       </div>
 
-      <!-- Hub Title Customization + Add New Learning Item Form -->
+      <!-- Hub Title Customization + Add/Edit Learning Item Form -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Add New Item Form (8 cols) -->
+        <!-- Left: Add / Edit Item Form (8 cols) -->
         <form id="addItemForm" class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-4">
-          <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
-            <span>➕</span> Add New Learning Card
-          </h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="formHeadingText" class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <span>➕</span> Add New Learning Card
+            </h3>
+            <button
+              id="cancelEditBtn"
+              type="button"
+              class="hidden px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+            >
+              Cancel Edit
+            </button>
+          </div>
+          <input id="editingItemId" type="hidden" value="" />
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Title -->
@@ -183,7 +230,7 @@
                 <option value="video">🎬 Video Lesson (MP4/WebM)</option>
                 <option value="audio">🎧 Audio Story / Song (MP3/M4A)</option>
                 <option value="image">🖼️ Picture / Poster / Flashcard</option>
-                <option value="note">📝 Interactive Reading Note / Link</option>
+                <option value="note">📝 Interactive Reading Note / Story</option>
               </select>
             </div>
 
@@ -215,7 +262,7 @@
                   id="itemEmoji"
                   type="text"
                   maxlength="4"
-                  value="🌟"
+                  value="📕"
                   class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-lg"
                 />
               </div>
@@ -236,63 +283,42 @@
             </div>
           </div>
 
-          <!-- Source Mode Tabs: Repo Path vs Local File Test -->
-          <div class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase text-slate-600">File Location or Local Test Upload</span>
-              <div class="inline-flex rounded-xl bg-slate-200 p-1 text-xs font-bold">
-                <button type="button" id="sourceTabPath" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">
-                  📁 GitHub / Web Path
-                </button>
-                <button type="button" id="sourceTabUpload" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                  💻 Upload Local File (Test)
-                </button>
-              </div>
-            </div>
-
-            <!-- Relative Path Input -->
-            <div id="sourcePathContainer">
-              <input
-                id="itemSrc"
-                type="text"
-                placeholder="e.g., media/space-book.pdf or media/planets.mp4"
-                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono bg-white"
-              />
-              <p class="text-xs text-slate-500 mt-1">
-                Tip: Put your files inside a <code class="bg-slate-200 px-1 rounded">media/</code> folder in your GitHub repository and enter <code class="bg-slate-200 px-1 rounded">media/filename.ext</code>.
-              </p>
-            </div>
-
-            <!-- Local File Upload Input (Stored in IndexedDB for offline browser testing) -->
-            <div id="sourceUploadContainer" class="hidden space-y-2">
-              <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-indigo-300 rounded-xl bg-white hover:bg-indigo-50/50 cursor-pointer transition">
-                <span class="text-2xl mb-1">📂</span>
-                <span id="uploadedFileNameLabel" class="text-sm font-semibold text-indigo-700">Tap to choose PDF, Video, Audio, or Image</span>
-                <span class="text-xs text-slate-500 mt-0.5">Saved in your browser (IndexedDB) for instant previewing</span>
-                <input id="itemLocalFile" type="file" accept=".pdf,video/*,audio/*,image/*" class="hidden" />
-              </label>
-            </div>
+          <!-- File Path or Direct HTTPS URL -->
+          <div id="sourcePathBox" class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-2">
+            <label class="block text-xs font-bold uppercase text-slate-600">
+              GitHub Relative File Path or Direct HTTPS URL *
+            </label>
+            <input
+              id="itemSrc"
+              type="text"
+              placeholder="e.g., media/space-book.pdf or https://example.com/lesson.mp4"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono bg-white"
+            />
+            <p class="text-xs text-slate-500">
+              Put your files in a <code class="bg-slate-200 px-1 rounded">media/</code> folder in your GitHub repo and enter <code class="bg-slate-200 px-1 rounded">media/filename.ext</code> (without a leading <code class="bg-slate-200 px-1 rounded">/</code>).
+            </p>
           </div>
 
           <!-- Description / Reading Note Content -->
           <div>
             <label id="itemDescLabel" class="block text-xs font-bold uppercase text-slate-500 mb-1">
-              Short Kid-Friendly Description (or Full Reading Text for Notes)
+              Kid-Friendly Description (or Full Story Text for Notes & Audio Transcripts)
             </label>
             <textarea
               id="itemDescription"
               rows="2"
-              placeholder="Write a fun summary or lesson text for your child..."
+              placeholder="Write a fun summary, audio lyrics/notes, or full reading story for your child..."
               class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm"
             ></textarea>
           </div>
 
           <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
             <button
+              id="submitItemBtn"
               type="submit"
               class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base shadow-md border-2 border-emerald-600 transition active:scale-95"
             >
-              ✨ Add Card to Hub
+              ✨ Add Card to Preview
             </button>
           </div>
         </form>
@@ -326,18 +352,26 @@
               type="button"
               class="w-full py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm transition"
             >
-              Update Header
+              Update Header Preview
             </button>
           </div>
 
           <div class="pt-4 border-t-2 border-slate-100 space-y-2.5">
-            <p class="text-xs font-bold uppercase text-slate-400">Library Utilities</p>
+            <p class="text-xs font-bold uppercase text-slate-400">Sync & Library Actions</p>
+            <button
+              id="reloadFromServerBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>☁️ Reload Live config.json from GitHub</span>
+              <span>→</span>
+            </button>
             <button
               id="resetSampleDataBtn"
               type="button"
               class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs transition text-left flex items-center justify-between"
             >
-              <span>🔄 Restore Demo Sample Cards</span>
+              <span>🔄 Load Built-In Demo Cards</span>
               <span>→</span>
             </button>
             <button
@@ -482,24 +516,21 @@
 
       <ol class="space-y-4 text-sm sm:text-base text-slate-700 list-decimal pl-5">
         <li>
-          <strong>Create a free GitHub repository</strong> (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">kid-learning-hub</code>) and upload this <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> file to the root folder.
+          <strong>Create a <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/</code> folder</strong> in your <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">kid-learn-hub</code> repository and upload your kid's PDFs, MP4 videos, MP3 audio stories, and images there.
         </li>
         <li>
-          <strong>Create a <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/</code> folder</strong> in your repository and upload your kid's PDFs, MP4 videos, MP3 audio stories, and images there.
+          <strong>Add your items in Parent Setup</strong> using relative paths like <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/dinosaurs.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/abc-song.mp3</code> (do not start with a leading <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">/</code>).
         </li>
         <li>
-          <strong>Add your items in Parent Setup</strong> using relative paths like <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/dinosaurs.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/abc-song.mp3</code>.
+          <strong>Click "Download config.json"</strong> and upload that <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">config.json</code> file into the root of your GitHub repository right next to <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code>.
         </li>
         <li>
-          <strong>Click "Export config.json"</strong> and upload that <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">config.json</code> file into the root of your GitHub repository next to <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code>.
-        </li>
-        <li>
-          <strong>Turn on GitHub Pages:</strong> Go to your repo's <em>Settings → Pages → Source: Deploy from a branch (main)</em>. Open the link in Safari on your kid's iPhone/iPad and tap <strong>Share → Add to Home Screen</strong>!
+          <strong>Open on your kid's iPad:</strong> Launch your Home Screen shortcut and tap <strong>Refresh</strong> anytime you publish new lessons to GitHub!
         </li>
       </ol>
 
-      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
-        <strong>Note about local test uploads:</strong> Files uploaded directly via "Upload Local File" are stored in your current browser's IndexedDB so you can test right away. Before exporting <code class="bg-amber-100 px-1 rounded">config.json</code> for GitHub, make sure the file path matches where you put the file in your GitHub repo!
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-sky-900">
+        <strong>Why <code class="bg-sky-100 px-1 rounded">config.json</code> is great for iPad:</strong> Your media files live reliably in GitHub Pages rather than temporary browser storage, so iPadOS never clears your kid's books or videos.
       </div>
 
       <div class="flex justify-end">
@@ -522,20 +553,299 @@
       'use strict';
 
       /* ------------------------------------------------------------
-         1. INDEXEDDB HELPER (For Local File Testing in Browser)
+         1. SELF-CONTAINED DEMO ASSETS & DEFAULT SAMPLE LIBRARY
+         (Used only if ./config.json is missing on first launch)
       ------------------------------------------------------------ */
-      const DB_NAME = 'KidLearnHubMediaDB';
-      const DB_VERSION = 1;
-      const STORE_NAME = 'localFiles';
+      function createSamplePdfDataUri() {
+        const pdfText = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 612 792] /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+5 0 obj << /Length 265 >> stream
+BT
+/F1 28 Tf
+60 700 Td
+(Welcome to KidLearn Hub!) Tj
+/F1 16 Tf
+0 -45 Td
+(This is a sample built-in PDF storybook page.) Tj
+0 -30 Td
+(Add your own PDFs to media/ and list them in config.json!) Tj
+0 -45 Td
+(Great job reading today!) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000229 00000 n 
+0000000297 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+614
+%%EOF`;
+        return 'data:application/pdf;base64,' + btoa(pdfText);
+      }
 
-      function openMediaDB() {
-        return new Promise((resolve, reject) => {
-          const request = indexedDB.open(DB_NAME, DB_VERSION);
-          request.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-            }
+      function createSampleSvgImageUri() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky)"/>
+          <circle cx="120" cy="90" r="3" fill="#fff"/>
+          <circle cx="280" cy="60" r="2" fill="#fde047"/>
+          <circle cx="650" cy="80" r="3" fill="#fff"/>
+          <circle cx="710" cy="180" r="2.5" fill="#bae6fd"/>
+          <circle cx="140" cy="250" r="70" fill="#f59e0b"/>
+          <circle cx="140" cy="250" r="84" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 8"/>
+          <circle cx="310" cy="250" r="26" fill="#38bdf8"/>
+          <path d="M298 242 Q312 235 322 248 Q310 262 296 254 Z" fill="#4ade80"/>
+          <circle cx="440" cy="250" r="20" fill="#f87171"/>
+          <ellipse cx="600" cy="250" rx="85" ry="22" fill="none" stroke="#fde68a" stroke-width="8" transform="rotate(-18 600 250)"/>
+          <circle cx="600" cy="250" r="42" fill="#fcd34d"/>
+          <text x="400" y="430" font-family="sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle">Our Solar System: Sun, Earth, Mars &amp; Saturn</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function createSampleWavDataUri() {
+        const sampleRate = 22050;
+        const notes = [
+          { freq: 523.25, dur: 0.25 },
+          { freq: 659.25, dur: 0.25 },
+          { freq: 783.99, dur: 0.25 },
+          { freq: 1046.5, dur: 0.45 },
+          { freq: 783.99, dur: 0.25 },
+          { freq: 1046.5, dur: 0.65 }
+        ];
+        const totalSamples = Math.floor(notes.reduce((sum, n) => sum + n.dur, 0) * sampleRate);
+        const buffer = new ArrayBuffer(44 + totalSamples * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + totalSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, totalSamples * 2, true);
+
+        let sampleIndex = 0;
+        notes.forEach((note) => {
+          const count = Math.floor(note.dur * sampleRate);
+          for (let i = 0; i < count; i++) {
+            const t = i / sampleRate;
+            const env = Math.min(1, i / 400) * Math.max(0, 1 - i / count);
+            const val = Math.sin(2 * Math.PI * note.freq * t) * 0.35 * env;
+            view.setInt16(44 + sampleIndex * 2, val * 32767, true);
+            sampleIndex++;
+          }
+        });
+
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return 'data:audio/wav;base64,' + btoa(binary);
+      }
+
+      const DEFAULT_CONFIG = {
+        hubTitle: 'KidLearn Hub',
+        hubSubtitle: 'Tap any card to explore, watch, read & listen!',
+        items: [
+          {
+            id: 'sample-pdf-1',
+            title: 'My First Space Storybook',
+            type: 'pdf',
+            topic: 'Reading',
+            emoji: '📕',
+            color: 'rose',
+            src: createSamplePdfDataUri(),
+            suggestedRepoPath: 'media/space-storybook.pdf',
+            description: 'Read a fun mini storybook right inside the built-in PDF reader!'
+          },
+          {
+            id: 'sample-img-1',
+            title: 'Solar System Poster',
+            type: 'image',
+            topic: 'Science',
+            emoji: '🪐',
+            color: 'sky',
+            src: createSampleSvgImageUri(),
+            suggestedRepoPath: 'media/solar-system.png',
+            description: 'Zoom in to explore the Sun, Earth, Mars, and Saturn\'s bright rings.'
+          },
+          {
+            id: 'sample-audio-1',
+            title: 'Happy Learning Chime',
+            type: 'audio',
+            topic: 'Music & Audio',
+            emoji: '🎵',
+            color: 'purple',
+            src: createSampleWavDataUri(),
+            suggestedRepoPath: 'media/story-time.mp3',
+            description: 'Tap the big Play button to listen with dancing sound bars!'
+          },
+          {
+            id: 'sample-video-1',
+            title: 'Space Rocket Launch (Video Demo)',
+            type: 'video',
+            topic: 'Science',
+            emoji: '🚀',
+            color: 'orange',
+            src: '',
+            suggestedRepoPath: 'media/rocket-launch.mp4',
+            isDemoVideo: true,
+            description: 'Watch an animated rocket countdown or replace with your own MP4 video.'
+          },
+          {
+            id: 'sample-note-1',
+            title: 'Fun Facts About Sea Turtles',
+            type: 'note',
+            topic: 'Art & Animals',
+            emoji: '🐢',
+            color: 'emerald',
+            src: '',
+            description: 'Sea turtles have lived in Earth\'s oceans for more than 100 million years! Unlike land tortoises, sea turtles cannot pull their heads or flippers inside their shells. They use their long front flippers like underwater wings to glide gracefully through the ocean.'
+          }
+        ]
+      };
+
+      /* ------------------------------------------------------------
+         2. APPLICATION STATE & COLOR THEMES
+         (./config.json is always the primary source of truth!)
+      ------------------------------------------------------------ */
+      const STARS_KEY = 'kidlearn_hub_stars_v1';
+
+      const COLOR_THEMES = {
+        sky:     { cardBg: 'bg-sky-50',     border: 'border-sky-300',     badge: 'bg-sky-200 text-sky-900',       btn: 'bg-sky-500 hover:bg-sky-600 text-white' },
+        amber:   { cardBg: 'bg-amber-50',   border: 'border-amber-300',   badge: 'bg-amber-200 text-amber-900',   btn: 'bg-amber-500 hover:bg-amber-600 text-slate-900' },
+        emerald: { cardBg: 'bg-emerald-50', border: 'border-emerald-300', badge: 'bg-emerald-200 text-emerald-900', btn: 'bg-emerald-500 hover:bg-emerald-600 text-white' },
+        rose:    { cardBg: 'bg-rose-50',    border: 'border-rose-300',    badge: 'bg-rose-200 text-rose-900',     btn: 'bg-rose-500 hover:bg-rose-600 text-white' },
+        purple:  { cardBg: 'bg-purple-50',  border: 'border-purple-300',  badge: 'bg-purple-200 text-purple-900', btn: 'bg-purple-500 hover:bg-purple-600 text-white' },
+        orange:  { cardBg: 'bg-orange-50',  border: 'border-orange-300',  badge: 'bg-orange-200 text-orange-900', btn: 'bg-orange-500 hover:bg-orange-600 text-white' }
+      };
+
+      const TYPE_META = {
+        pdf:   { label: 'PDF Book',   icon: '📕', actionText: 'Read Book' },
+        video: { label: 'Video',      icon: '🎬', actionText: 'Watch Video' },
+        audio: { label: 'Audio',      icon: '🎧', actionText: 'Listen Now' },
+        image: { label: 'Picture',    icon: '🖼️', actionText: 'Look Closer' },
+        note:  { label: 'Story Note', icon: '📝', actionText: 'Read Note' }
+      };
+
+      let appState = {
+        hubTitle: DEFAULT_CONFIG.hubTitle,
+        hubSubtitle: DEFAULT_CONFIG.hubSubtitle,
+        items: [],
+        parentMode: false,
+        selectedTopic: 'All',
+        selectedType: 'all',
+        activeViewerIndex: -1,
+        stars: 0,
+        completedIds: [],
+        loadedFromConfigJson: false
+      };
+
+      /* ------------------------------------------------------------
+         3. FETCH ./config.json WITH CACHE-BUSTING
+      ------------------------------------------------------------ */
+      async function fetchConfigJson(showFeedback = false) {
+        const banner = document.getElementById('configStatusBanner');
+        const bannerText = document.getElementById('configStatusText');
+
+        try {
+          const cacheBustedUrl = './config.json?v=' + Date.now();
+          const resp = await fetch(cacheBustedUrl, {
+            cache: 'no-store',
+            headers: { 'Cache-Control': 'no-cache' }
+          });
+
+          if (!resp.ok) {
+            throw new Error('HTTP ' + resp.status);
+          }
+
+          const remoteConfig = await resp.json();
+          appState.hubTitle = remoteConfig.hubTitle || DEFAULT_CONFIG.hubTitle;
+          appState.hubSubtitle = remoteConfig.hubSubtitle || DEFAULT_CONFIG.hubSubtitle;
+          appState.items = Array.isArray(remoteConfig.items) ? remoteConfig.items : [];
+          appState.loadedFromConfigJson = true;
+
+          banner.classList.add('hidden');
+          syncHeaderUI();
+          renderAll();
+
+          if (showFeedback) {
+            showToast(`Loaded ${appState.items.length} items from config.json!`, '☁️');
+          }
+          return true;
+        } catch (err) {
+          // Graceful fallback to built-in demo cards if config.json does not exist yet
+          appState.hubTitle = DEFAULT_CONFIG.hubTitle;
+          appState.hubSubtitle = DEFAULT_CONFIG.hubSubtitle;
+          appState.items = [...DEFAULT_CONFIG.items];
+          appState.loadedFromConfigJson = false;
+
+          bannerText.innerHTML = 'Showing built-in demo cards (<code>./config.json</code> not found yet). Use <strong>Parent Setup</strong> to generate your <code>config.json</code>.';
+          banner.classList.remove('hidden');
+
+          syncHeaderUI();
+          renderAll();
+
+          if (showFeedback) {
+            showToast('config.json not found — showing built-in demo cards', '💡');
+          }
+          return false;
+        }
+      }
+
+      async function initApp() {
+        // Load lightweight kid star progress (safe if cleared)
+        try {
+          const savedStars = JSON.parse(localStorage.getItem(STARS_KEY) || 'null');
+          if (savedStars && typeof savedStars.stars === 'number') {
+            appState.stars = savedStars.stars;
+            appState.completedIds = Array.isArray(savedStars.completedIds) ? savedStars.completedIds : [];
+          }
+        } catch (e) {}
+
+        bindEvents();
+        await fetchConfigJson(false);
+      }
+
+      function persistStars() {
+        try {
+          localStorage.setItem(STARS_KEY, JSON.stringify({
+            stars: appState.stars,
+            completedIds: appState.completedIds
+          }));
+        } catch (e) {}
+      }
+
+      function showToast(message, icon = '✅') {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastMessage').textContent = message;
+        document.getElementById('toastIcon').textContent = icon;
+        banner.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
+      }
           };
           request.onsuccess = () => resolve(request.result);
           request.onerror = () => reject(request.error);
@@ -931,7 +1241,6 @@ startxref
             const theme = COLOR_THEMES[item.color] || COLOR_THEMES.sky;
             const tMeta = TYPE_META[item.type] || TYPE_META.note;
             const isDone = appState.completedIds.includes(item.id);
-            const isLocalOnly = Boolean(item.localBlobId);
 
             return `
               <article
@@ -975,16 +1284,25 @@ startxref
                   <!-- Parent Mode Controls (Only visible in Parent Setup) -->
                   ${appState.parentMode ? `
                     <div class="parent-card-controls pt-2 border-t-2 border-dashed border-slate-300 flex items-center justify-between gap-2 text-xs" onclick="event.stopPropagation()">
-                      <span class="truncate font-mono text-slate-500 max-w-[65%]" title="${escapeHtml(item.src || 'Built-in Note')}">
-                        ${isLocalOnly ? '💻 Local Browser File' : escapeHtml(item.src || item.suggestedRepoPath || 'Note')}
+                      <span class="truncate font-mono text-slate-500 max-w-[55%]" title="${escapeHtml(item.src || 'Built-in Note')}">
+                        ${escapeHtml(item.src || item.suggestedRepoPath || 'Note')}
                       </span>
-                      <button
-                        type="button"
-                        data-delete-id="${escapeHtml(item.id)}"
-                        class="delete-item-btn px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition"
-                      >
-                        🗑️ Remove
-                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          data-edit-id="${escapeHtml(item.id)}"
+                          class="edit-item-btn px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold transition"
+                        >
+                          ✏️ Edit
+                        </button>
+                        <button
+                          type="button"
+                          data-delete-id="${escapeHtml(item.id)}"
+                          class="delete-item-btn px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </div>
                   ` : ''}
                 </div>
@@ -1003,19 +1321,24 @@ startxref
           });
         });
 
+        // Parent edit button
+        grid.querySelectorAll('.edit-item-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-edit-id');
+            const target = appState.items.find((i) => i.id === id);
+            if (target) populateFormForEdit(target);
+          });
+        });
+
         // Parent delete button
         grid.querySelectorAll('.delete-item-btn').forEach((btn) => {
-          btn.addEventListener('click', async (e) => {
+          btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const id = btn.getAttribute('data-delete-id');
-            const target = appState.items.find((i) => i.id === id);
-            if (target && target.localBlobId) {
-              await deleteBlobFromDB(target.localBlobId);
-            }
             appState.items = appState.items.filter((i) => i.id !== id);
-            persistState();
             renderAll();
-            showToast('Card removed from library', '🗑️');
+            showToast('Card removed — remember to download config.json!', '🗑️');
           });
         });
       }
@@ -1026,27 +1349,13 @@ startxref
       }
 
       /* ------------------------------------------------------------
-         6. RICH BUILT-IN FULL-SCREEN VIEWER
+         5. RICH BUILT-IN FULL-SCREEN VIEWER
       ------------------------------------------------------------ */
       function cleanupViewerResources() {
-        activeObjectUrls.forEach((url) => URL.revokeObjectURL(url));
-        activeObjectUrls = [];
         if (window._demoRocketAnimId) {
           cancelAnimationFrame(window._demoRocketAnimId);
           window._demoRocketAnimId = null;
         }
-      }
-
-      async function resolveMediaSource(item) {
-        if (item.localBlobId) {
-          const record = await getBlobFromDB(item.localBlobId);
-          if (record && record.blob) {
-            const objUrl = URL.createObjectURL(record.blob);
-            activeObjectUrls.push(objUrl);
-            return objUrl;
-          }
-        }
-        return item.src || '';
       }
 
       async function openViewer(filteredIndex) {
@@ -1081,8 +1390,7 @@ startxref
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
 
-        stage.innerHTML = '<div class="text-white font-display text-xl animate-pulse">Loading...</div>';
-        const resolvedUrl = await resolveMediaSource(item);
+        const resolvedUrl = item.src || '';
 
         // Render appropriate viewer based on type
         if (item.type === 'pdf') {
@@ -1105,7 +1413,7 @@ startxref
         appState.activeViewerIndex = -1;
       }
 
-      // 6A. Embedded PDF Viewer (with Safari fallback link)
+      // 5A. Embedded PDF Viewer (with prominent iPad Full-Screen PDF fallback button)
       function renderPdfViewer(stage, url, item) {
         if (!url) {
           stage.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center max-w-md"><p class="font-display text-xl font-bold text-slate-800">No PDF file path set yet.</p></div>`;
@@ -1113,10 +1421,10 @@ startxref
         }
         stage.innerHTML = `
           <div class="w-full h-full max-w-5xl flex flex-col gap-3">
-            <div class="flex items-center justify-between bg-slate-800 text-white px-4 py-2 rounded-2xl text-xs sm:text-sm">
-              <span>📕 Pinch or scroll to read pages</span>
-              <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-bold hover:bg-amber-300 transition">
-                ↗ Open Full PDF Tab
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm">
+              <span>📕 Scroll inside or tap the yellow button to read all pages full-screen on iPad</span>
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-display font-bold hover:bg-amber-300 shadow-sm transition">
+                📖 Open Full Screen PDF
               </a>
             </div>
             <iframe
@@ -1242,26 +1550,20 @@ startxref
           ctx.fill();
 
           yOffset += 1;
-          window._demoRocketAnimId = requestAnimationFrame(draw);
-        }
-        draw();
-      }
-
-      // 6C. Visual Audio Player with Animated Equalizer & Huge Play Button
+      // 5C. Visual Audio Player with Animated Equalizer, Huge Play Button & Optional Notes
       function renderAudioViewer(stage, url, item) {
         stage.innerHTML = `
-          <div id="audioPlayerCard" class="w-full max-w-lg bg-gradient-to-br from-purple-600 via-indigo-600 to-sky-600 rounded-3xl p-8 text-white text-center shadow-2xl border-4 border-purple-300 space-y-6">
-            <div class="w-28 h-28 mx-auto rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-6xl shadow-inner border-2 border-white/40">
+          <div id="audioPlayerCard" class="w-full max-w-lg bg-gradient-to-br from-purple-600 via-indigo-600 to-sky-600 rounded-3xl p-6 sm:p-8 text-white text-center shadow-2xl border-4 border-purple-300 space-y-5 max-h-[80vh] overflow-y-auto">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-5xl sm:text-6xl shadow-inner border-2 border-white/40">
               ${escapeHtml(item.emoji || '🎧')}
             </div>
 
             <div>
               <h3 class="font-display text-2xl sm:text-3xl font-bold">${escapeHtml(item.title)}</h3>
-              <p class="text-purple-100 text-sm sm:text-base mt-1">${escapeHtml(item.description || 'Tap Play to listen!')}</p>
             </div>
 
             <!-- Animated Equalizer Bars -->
-            <div id="eqContainer" class="h-16 flex items-end justify-center gap-2.5 px-8">
+            <div id="eqContainer" class="h-14 flex items-end justify-center gap-2.5 px-8">
               <div class="eq-bar-1 w-4 bg-amber-300 rounded-full h-1/4 transition-all"></div>
               <div class="eq-bar-2 w-4 bg-emerald-300 rounded-full h-2/4 transition-all"></div>
               <div class="eq-bar-3 w-4 bg-rose-300 rounded-full h-1/3 transition-all"></div>
@@ -1280,6 +1582,12 @@ startxref
                 <span id="bigAudioLabel">Play Sound</span>
               </button>
             </div>
+
+            ${item.description ? `
+              <div class="bg-white/15 rounded-2xl p-4 text-left text-sm sm:text-base text-purple-50 leading-relaxed border border-white/20">
+                ${escapeHtml(item.description)}
+              </div>
+            ` : ''}
 
             <audio id="kidAudioEl" src="${escapeHtml(url)}" preload="auto"></audio>
           </div>
@@ -1311,23 +1619,23 @@ startxref
         });
         audio.addEventListener('ended', () => {
           icon.textContent = '🔁';
-          label.textContent = 'Play Again';
-          eq.classList.remove('eq-playing');
-        });
-      }
-
-      // 6D. High-Res Image Viewer with Zoom Toggle
+      // 5D. High-Res Image Viewer with Zoom Toggle & Caption
       function renderImageViewer(stage, url, item) {
         stage.innerHTML = `
-          <div class="flex flex-col items-center justify-center max-w-5xl w-full gap-4">
-            <div class="overflow-auto max-h-[70vh] rounded-3xl border-4 border-white shadow-2xl bg-slate-950 p-2">
+          <div class="flex flex-col items-center justify-center max-w-5xl w-full gap-3">
+            <div class="overflow-auto max-h-[62vh] rounded-3xl border-4 border-white shadow-2xl bg-slate-950 p-2">
               <img
                 id="kidZoomableImg"
                 src="${escapeHtml(url)}"
                 alt="${escapeHtml(item.title)}"
-                class="max-h-[65vh] w-auto object-contain rounded-2xl transition-transform duration-300 cursor-zoom-in"
+                class="max-h-[58vh] w-auto object-contain rounded-2xl transition-transform duration-300 cursor-zoom-in"
               />
             </div>
+            ${item.description ? `
+              <p class="bg-slate-800/90 text-slate-100 px-4 py-2 rounded-2xl text-xs sm:text-sm max-w-2xl text-center">
+                ${escapeHtml(item.description)}
+              </p>
+            ` : ''}
             <button
               id="toggleImgZoomBtn"
               type="button"
@@ -1398,22 +1706,91 @@ startxref
       }
 
       /* ------------------------------------------------------------
-         7. PARENT SETUP, EXPORT CONFIG.JSON & EVENT WIRING
+         6. PARENT SETUP, CONFIG.JSON BUILDER & EVENT WIRING
       ------------------------------------------------------------ */
-      function bindEvents() {
-        // Toggle Parent Setup Drawer
-        const toggleParentBtn = document.getElementById('toggleParentModeBtn');
-        const parentPanel = document.getElementById('parentSetupPanel');
-        toggleParentBtn.addEventListener('click', () => {
-          appState.parentMode = !appState.parentMode;
-          parentPanel.classList.toggle('hidden', !appState.parentMode);
-          document.getElementById('parentBtnIcon').textContent = appState.parentMode ? '🔓' : '🔒';
-          document.getElementById('parentBtnText').textContent = appState.parentMode ? 'Done Setup' : 'Parent Setup';
-          toggleParentBtn.classList.toggle('bg-indigo-600', appState.parentMode);
-          toggleParentBtn.classList.toggle('text-white', appState.parentMode);
-          toggleParentBtn.classList.toggle('border-indigo-700', appState.parentMode);
-          renderCards();
+      function buildExportConfigObject() {
+        const cleanItems = appState.items.map((item) => {
+          const copy = {
+            id: item.id,
+            title: item.title,
+            type: item.type,
+            topic: item.topic,
+            emoji: item.emoji,
+            color: item.color,
+            src: item.src || '',
+            description: item.description || ''
+          };
+          if (item.suggestedRepoPath && (!copy.src || copy.src.startsWith('data:'))) {
+            copy.src = item.suggestedRepoPath;
+          }
+          return copy;
         });
+
+        return {
+          hubTitle: appState.hubTitle,
+          hubSubtitle: appState.hubSubtitle,
+          updatedAt: new Date().toISOString(),
+          items: cleanItems
+        };
+      }
+
+      function populateFormForEdit(item) {
+        document.getElementById('editingItemId').value = item.id;
+        document.getElementById('itemTitle').value = item.title || '';
+        document.getElementById('itemType').value = item.type || 'pdf';
+        document.getElementById('itemTopic').value = item.topic || 'General';
+        document.getElementById('itemEmoji').value = item.emoji || '📕';
+        document.getElementById('itemColor').value = item.color || 'sky';
+        document.getElementById('itemSrc').value = (item.src && !item.src.startsWith('data:'))
+          ? item.src
+          : (item.suggestedRepoPath || '');
+        document.getElementById('itemDescription').value = item.description || '';
+
+        document.getElementById('formHeadingText').innerHTML = '<span>✏️</span> Edit Learning Card';
+        document.getElementById('submitItemBtn').textContent = '💾 Save Card Changes';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        document.getElementById('parentSetupPanel').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function resetItemForm() {
+        document.getElementById('addItemForm').reset();
+        document.getElementById('editingItemId').value = '';
+        document.getElementById('itemEmoji').value = '📕';
+        document.getElementById('formHeadingText').innerHTML = '<span>➕</span> Add New Learning Card';
+        document.getElementById('submitItemBtn').textContent = '✨ Add Card to Preview';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+      }
+
+      function toggleParentDrawer(forceOpen) {
+        const panel = document.getElementById('parentSetupPanel');
+        const btn = document.getElementById('toggleParentModeBtn');
+        appState.parentMode = typeof forceOpen === 'boolean' ? forceOpen : !appState.parentMode;
+
+        panel.classList.toggle('hidden', !appState.parentMode);
+        document.getElementById('parentBtnIcon').textContent = appState.parentMode ? '🔓' : '⚙️';
+        document.getElementById('parentBtnText').textContent = appState.parentMode ? 'Done Setup' : 'Parent Setup';
+        btn.classList.toggle('bg-indigo-600', appState.parentMode);
+        btn.classList.toggle('text-white', appState.parentMode);
+        btn.classList.toggle('border-indigo-700', appState.parentMode);
+        renderCards();
+      }
+
+      function bindEvents() {
+        // Refresh Library from ./config.json
+        document.getElementById('refreshConfigBtn').addEventListener('click', () => {
+          fetchConfigJson(true);
+        });
+
+        // Toggle Parent Setup Drawer
+        document.getElementById('toggleParentModeBtn').addEventListener('click', () => {
+          toggleParentDrawer();
+        });
+
+        document.getElementById('bannerOpenSetupBtn').addEventListener('click', () => {
+          toggleParentDrawer(true);
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetItemForm);
 
         // Type Filter Pills
         document.querySelectorAll('#typeFilterBar .type-pill').forEach((btn) => {
@@ -1430,126 +1807,93 @@ startxref
           });
         });
 
-        // Source Tabs (GitHub Repo Path vs Local File Test Upload)
-        const tabPath = document.getElementById('sourceTabPath');
-        const tabUpload = document.getElementById('sourceTabUpload');
-        const pathContainer = document.getElementById('sourcePathContainer');
-        const uploadContainer = document.getElementById('sourceUploadContainer');
-
-        tabPath.addEventListener('click', () => {
-          appState.sourceInputMode = 'path';
-          tabPath.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
-          tabUpload.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
-          pathContainer.classList.remove('hidden');
-          uploadContainer.classList.add('hidden');
-        });
-
-        tabUpload.addEventListener('click', () => {
-          appState.sourceInputMode = 'upload';
-          tabUpload.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
-          tabPath.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
-          uploadContainer.classList.remove('hidden');
-          pathContainer.classList.add('hidden');
-        });
-
         // Auto-suggest emoji when changing content type
         document.getElementById('itemType').addEventListener('change', (e) => {
           const map = { pdf: '📕', video: '🎬', audio: '🎧', image: '🖼️', note: '📝' };
           document.getElementById('itemEmoji').value = map[e.target.value] || '🌟';
         });
 
-        // Local file selection label feedback
-        document.getElementById('itemLocalFile').addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (file) {
-            document.getElementById('uploadedFileNameLabel').textContent = `Selected: ${file.name}`;
-            if (!document.getElementById('itemTitle').value.trim()) {
-              document.getElementById('itemTitle').value = file.name.replace(/\.[^/.]+$/, '');
-            }
-          }
-        });
-
-        // Add Item Form Submission
-        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+        // Add or Update Item Form Submission
+        document.getElementById('addItemForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          const editingId = document.getElementById('editingItemId').value;
           const title = document.getElementById('itemTitle').value.trim();
           const type = document.getElementById('itemType').value;
           const topic = document.getElementById('itemTopic').value.trim() || 'General';
           const emoji = document.getElementById('itemEmoji').value.trim() || '🌟';
           const color = document.getElementById('itemColor').value;
           const description = document.getElementById('itemDescription').value.trim();
+          const rawSrc = document.getElementById('itemSrc').value.trim();
 
-          const newItem = {
-            id: 'item-' + Date.now(),
-            title,
-            type,
-            topic,
-            emoji,
-            color,
-            description,
-            src: ''
-          };
-
-          if (type !== 'note') {
-            if (appState.sourceInputMode === 'upload') {
-              const fileInput = document.getElementById('itemLocalFile');
-              const file = fileInput.files[0];
-              if (!file) {
-                showToast('Please select a file or enter a GitHub path', '⚠️');
-                return;
-              }
-              const blobId = 'blob-' + Date.now();
-              await saveBlobToDB(blobId, file, file.name, file.type);
-              newItem.localBlobId = blobId;
-              newItem.src = `media/${file.name}`;
-            } else {
-              const rawSrc = document.getElementById('itemSrc').value.trim();
-              if (!rawSrc) {
-                showToast('Please enter a file path (e.g., media/lesson.pdf)', '⚠️');
-                return;
-              }
-              newItem.src = rawSrc;
-            }
+          if (type !== 'note' && !rawSrc) {
+            showToast('Please enter a GitHub path (e.g., media/lesson.pdf) or HTTPS URL', '⚠️');
+            return;
           }
 
-          appState.items.unshift(newItem);
-          persistState();
-          renderAll();
+          if (editingId) {
+            const idx = appState.items.findIndex((i) => i.id === editingId);
+            if (idx !== -1) {
+              appState.items[idx] = {
+                ...appState.items[idx],
+                title,
+                type,
+                topic,
+                emoji,
+                color,
+                description,
+                src: type === 'note' ? '' : rawSrc,
+                isDemoVideo: false
+              };
+            }
+            showToast(`Updated "${title}" — download config.json to publish!`, '✏️');
+          } else {
+            const newItem = {
+              id: 'item-' + Date.now(),
+              title,
+              type,
+              topic,
+              emoji,
+              color,
+              description,
+              src: type === 'note' ? '' : rawSrc
+            };
+            appState.items.unshift(newItem);
+            showToast(`Added "${title}" — download config.json to publish!`, '🎉');
+          }
 
-          // Reset form
-          e.target.reset();
-          document.getElementById('itemEmoji').value = '📕';
-          document.getElementById('uploadedFileNameLabel').textContent = 'Tap to choose PDF, Video, Audio, or Image';
-          showToast(`Added "${title}" to KidLearn Hub!`, '🎉');
+          renderAll();
+          resetItemForm();
         });
 
         // Update Hub Title & Subtitle
         document.getElementById('saveAppearanceBtn').addEventListener('click', () => {
           appState.hubTitle = document.getElementById('hubTitleInput').value.trim() || 'KidLearn Hub';
           appState.hubSubtitle = document.getElementById('hubSubtitleInput').value.trim() || 'Tap any card to explore!';
-          persistState();
           syncHeaderUI();
-          showToast('Header updated!', '🎨');
+          showToast('Header updated! Download config.json to save.', '🎨');
         });
 
-        // Export config.json for GitHub Pages
+        // Copy config.json to Clipboard (using document.execCommand fallback for iframe/Safari reliability)
+        document.getElementById('copyConfigBtn').addEventListener('click', () => {
+          const jsonText = JSON.stringify(buildExportConfigObject(), null, 2);
+          const tempTextarea = document.createElement('textarea');
+          tempTextarea.value = jsonText;
+          tempTextarea.style.position = 'fixed';
+          tempTextarea.style.opacity = '0';
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand('copy');
+            showToast('Copied config.json to clipboard!', '📋');
+          } catch (err) {
+            showToast('Could not copy — use Download config.json instead', '⚠️');
+          }
+          document.body.removeChild(tempTextarea);
+        });
+
+        // Export / Download config.json for GitHub Pages
         document.getElementById('exportConfigBtn').addEventListener('click', () => {
-          const cleanItems = appState.items.map((item) => {
-            const copy = { ...item };
-            delete copy.localBlobId; // Keep config.json clean & portable for GitHub
-            if (copy.suggestedRepoPath && (!copy.src || copy.src.startsWith('data:'))) {
-              copy.src = copy.suggestedRepoPath;
-            }
-            return copy;
-          });
-
-          const exportPayload = {
-            hubTitle: appState.hubTitle,
-            hubSubtitle: appState.hubSubtitle,
-            updatedAt: new Date().toISOString(),
-            items: cleanItems
-          };
-
+          const exportPayload = buildExportConfigObject();
           const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1559,7 +1903,7 @@ startxref
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('Downloaded config.json! Commit it to your GitHub repo.', '💾');
+          showToast('Downloaded config.json! Commit it next to index.html.', '💾');
         });
 
         // Import config.json
@@ -1574,10 +1918,9 @@ startxref
               appState.hubTitle = parsed.hubTitle || appState.hubTitle;
               appState.hubSubtitle = parsed.hubSubtitle || appState.hubSubtitle;
               appState.items = parsed.items;
-              persistState();
               syncHeaderUI();
               renderAll();
-              showToast('Imported config.json successfully!', '📥');
+              showToast('Imported config.json into preview!', '📥');
             } catch (err) {
               showToast('Invalid config.json file', '❌');
             }
@@ -1585,12 +1928,16 @@ startxref
           reader.readAsText(file);
         });
 
+        // Reload Live config.json from server
+        document.getElementById('reloadFromServerBtn').addEventListener('click', () => {
+          fetchConfigJson(true);
+        });
+
         // Restore Demo Samples
         document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
           appState.items = [...DEFAULT_CONFIG.items];
-          persistState();
           renderAll();
-          showToast('Sample learning cards restored!', '🔄');
+          showToast('Built-in demo cards loaded!', '🔄');
         });
 
         // Reset Stars
