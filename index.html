@@ -144,13 +144,13 @@
       <div class="bg-white rounded-3xl p-5 border-2 border-indigo-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-1">
-            🛠️ Parent & GitHub config.json Builder
+            🛠️ Parent & Direct GitHub Publisher
           </div>
           <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
-            Manage Your Kid's Learning Library
+            Upload Media & Publish Straight to GitHub
           </h2>
           <p class="text-sm text-slate-600 mt-1 max-w-2xl">
-            Add cards pointing to files in your GitHub repo (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">media/story.pdf</code>) or direct <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">https://</code> URLs. Then download or copy <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">config.json</code> and upload it next to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">index.html</code>!
+            Connect a Fine-Grained GitHub Token once on this device to upload files directly to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">media/</code> and auto-update <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">config.json</code>—or use manual JSON export anytime.
           </p>
         </div>
 
@@ -160,11 +160,11 @@
             type="button"
             class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border-2 border-slate-300 transition active:scale-95"
           >
-            📘 GitHub Guide
+            📘 Token & Setup Guide
           </button>
 
           <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-sm border-2 border-indigo-300 transition active:scale-95">
-            📥 Import config.json
+            📥 Import JSON
             <input id="importConfigInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
 
@@ -180,11 +180,351 @@
           <button
             id="exportConfigBtn"
             type="button"
-            class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm sm:text-base shadow-md border-2 border-indigo-700 transition active:scale-95 flex items-center gap-2"
+            class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-display font-semibold text-sm shadow-md border-2 border-slate-900 transition active:scale-95 flex items-center gap-1.5"
           >
             <span>💾</span>
-            <span>Download config.json</span>
+            <span>Download JSON</span>
           </button>
+        </div>
+      </div>
+
+      <!-- GitHub Direct Connection Card (Stored strictly in admin browser localStorage) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🐙</span>
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800">GitHub Repository Connection</h3>
+              <p class="text-xs text-slate-500">Saved privately in this browser's <code>localStorage</code> only—never uploaded to GitHub.</p>
+            </div>
+          </div>
+          <span id="ghConnectionBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+            ⚪ Not Connected (Manual JSON Mode)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Owner / Username</label>
+            <input id="ghOwnerInput" type="text" value="personal2santy" placeholder="personal2santy" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Repository</label>
+            <input id="ghRepoInput" type="text" value="kid-learn-hub" placeholder="kid-learn-hub" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Branch</label>
+            <input id="ghBranchInput" type="text" value="main" placeholder="main" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Media Folder</label>
+            <input id="ghFolderInput" type="text" value="media" placeholder="media" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fine-Grained PAT *</label>
+            <div class="relative flex items-center">
+              <input id="ghTokenInput" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full pr-10 pl-3 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono" />
+              <button id="toggleTokenVisBtn" type="button" title="Show/Hide Token" class="absolute right-2.5 text-slate-400 hover:text-slate-700 text-sm">
+                👁️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p class="text-xs text-slate-500">
+            Need a token? GitHub → <strong>Settings → Developer settings → Fine-grained tokens</strong> → Scope only to <strong>kid-learn-hub</strong> with <strong>Contents: Read and write</strong>.
+          </p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="clearGhTokenBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+              Clear Token
+            </button>
+            <button id="testGhConnBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+              🔌 Save & Test Connection
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hub Title Customization + Add/Edit Learning Item Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Add / Upload / Edit Item Form (8 cols) -->
+        <form id="addItemForm" class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="formHeadingText" class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <span>➕</span> Add New Learning Card
+            </h3>
+            <button
+              id="cancelEditBtn"
+              type="button"
+              class="hidden px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+            >
+              Cancel Edit
+            </button>
+          </div>
+          <input id="editingItemId" type="hidden" value="" />
+
+          <!-- Mode Switcher Tabs: Upload File vs External URL / Note -->
+          <div id="inputModeTabs" class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+            <button
+              type="button"
+              id="tabUploadFileBtn"
+              class="py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5"
+            >
+              <span>📤</span> Upload File to GitHub
+            </button>
+            <button
+              type="button"
+              id="tabLinkOrNoteBtn"
+              class="py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5"
+            >
+              <span>🔗</span> External Link / Story Note
+            </button>
+          </div>
+
+          <!-- Upload Dropzone Panel -->
+          <div id="uploadDropzonePanel" class="space-y-3">
+            <label
+              id="fileDropzoneLabel"
+              class="block cursor-pointer rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 p-5 text-center transition"
+            >
+              <input
+                id="mediaFileInput"
+                type="file"
+                accept=".pdf,.mp4,.webm,.mov,.mp3,.m4a,.wav,.png,.jpg,.jpeg,.gif,.webp,.svg"
+                class="hidden"
+              />
+              <div class="text-3xl mb-1">📁</div>
+              <p id="selectedFileHeadline" class="font-display font-bold text-sm sm:text-base text-indigo-950">
+                Tap or drop a PDF, Video, Audio, or Image file here
+              </p>
+              <p id="selectedFileSubtext" class="text-xs text-slate-500 mt-0.5">
+                Auto-detects media type & prepares clean repo filename (recommended &lt; 25 MB, max 95 MB)
+              </p>
+            </label>
+            <div id="fileSizeWarningBanner" class="hidden rounded-xl bg-amber-100 border border-amber-300 px-3.5 py-2 text-xs text-amber-900 font-medium"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Title -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Card Title *</label>
+              <input
+                id="itemTitle"
+                type="text"
+                required
+                placeholder="e.g., Solar System Adventure"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium"
+              />
+            </div>
+
+            <!-- Content Type -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Media / Content Type *</label>
+              <select
+                id="itemType"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white"
+              >
+                <option value="pdf">📕 PDF Book / Worksheet</option>
+                <option value="video">🎬 Video Lesson (MP4/WebM/YouTube)</option>
+                <option value="audio">🎧 Audio Story / Song (MP3/M4A/WAV)</option>
+                <option value="image">🖼️ Picture / Poster / Flashcard</option>
+                <option value="note">📝 Interactive Reading Note / Story</option>
+              </select>
+            </div>
+
+            <!-- Subject / Topic -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subject / Topic *</label>
+              <input
+                id="itemTopic"
+                type="text"
+                required
+                list="topicSuggestions"
+                placeholder="e.g., Science, Reading, Math, Music"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium"
+              />
+              <datalist id="topicSuggestions">
+                <option value="Science"></option>
+                <option value="Reading"></option>
+                <option value="Math"></option>
+                <option value="Music & Audio"></option>
+                <option value="Art & Animals"></option>
+                <option value="Geography"></option>
+              </datalist>
+            </div>
+
+            <!-- Card Icon & Color Theme -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Card Emoji</label>
+                <input
+                  id="itemEmoji"
+                  type="text"
+                  maxlength="4"
+                  value="📕"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-lg"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Color Theme</label>
+                <select
+                  id="itemColor"
+                  class="w-full px-2.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white"
+                >
+                  <option value="sky">Sky Blue</option>
+                  <option value="amber">Sunny Yellow</option>
+                  <option value="emerald">Mint Green</option>
+                  <option value="rose">Berry Pink</option>
+                  <option value="purple">Grape Purple</option>
+                  <option value="orange">Tangerine</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Repo File Path or Direct HTTPS / YouTube URL -->
+          <div id="sourcePathBox" class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-1.5">
+            <label id="itemSrcLabel" class="block text-xs font-bold uppercase text-slate-600">
+              Repository File Path (auto-filled when selecting a file) *
+            </label>
+            <input
+              id="itemSrc"
+              type="text"
+              placeholder="e.g., media/space-book.pdf or https://youtu.be/..."
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono bg-white"
+            />
+            <p id="itemSrcHint" class="text-xs text-slate-500">
+              Files are uploaded to this exact path in your repo and saved into <code class="bg-slate-200 px-1 rounded">config.json</code>.
+            </p>
+          </div>
+
+          <!-- Description / Reading Note Content -->
+          <div>
+            <label id="itemDescLabel" class="block text-xs font-bold uppercase text-slate-500 mb-1">
+              Kid-Friendly Description (or Full Story Text for Notes & Audio Transcripts)
+            </label>
+            <textarea
+              id="itemDescription"
+              rows="2"
+              placeholder="Write a fun summary, audio lyrics/notes, or full reading story for your child..."
+              class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm"
+            ></textarea>
+          </div>
+
+          <!-- Live Upload & Commit Progress Bar -->
+          <div id="publishProgressBox" class="hidden rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
+              <span id="publishStatusStep">Preparing upload...</span>
+              <span id="publishStatusPct">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-200 rounded-full overflow-hidden">
+              <div id="publishProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+            <button
+              id="submitItemBtn"
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base shadow-md border-2 border-emerald-600 transition active:scale-95"
+            >
+              🚀 Upload & Publish to GitHub
+            </button>
+          </div>
+        </form>
+
+        <!-- Right: Customize Hub & Quick Actions (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <span>🎨</span> Hub Appearance
+            </h3>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hub Name</label>
+              <input
+                id="hubTitleInput"
+                type="text"
+                value="KidLearn Hub"
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Welcome Subtitle</label>
+              <input
+                id="hubSubtitleInput"
+                type="text"
+                value="Tap any card to explore, watch, read & listen!"
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm"
+              />
+            </div>
+            <button
+              id="saveAppearanceBtn"
+              type="button"
+              class="w-full py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm transition"
+            >
+              Save & Publish Header
+            </button>
+          </div>
+
+          <div class="pt-4 border-t-2 border-slate-100 space-y-2.5">
+            <p class="text-xs font-bold uppercase text-slate-400">Sync & Library Actions</p>
+            <button
+              id="publishOrderBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>⬆️ Commit Current Card Order to GitHub</span>
+              <span>→</span>
+            </button>
+            <button
+              id="reloadFromServerBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>☁️ Reload Live config.json from GitHub</span>
+              <span>→</span>
+            </button>
+            <button
+              id="resetSampleDataBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>🔄 Load Built-In Demo Cards</span>
+              <span>→</span>
+            </button>
+            <button
+              id="resetStarsBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>⭐ Reset Kid's Star Counter</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN KID LEARNING LIBRARY ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Filter Pills: Topics, Media Types & Search -->
+    <div class="space-y-3">
+      <!-- Topic Filter Bar + Kid-Friendly Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="topicFilterBar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="relative w-full sm:w-64 shrink-0">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <input
+            id="searchLibraryInput"
+            type="search"
+            placeholder="Find a book, song, video..."
+            class="w-full pl-9 pr-3.5 py-2 rounded-2xl bg-white border-2 border-slate-200 focus:border-amber-400 focus:outline-none text-sm font-medium shadow-sm"
+          />
         </div>
       </div>
 
@@ -507,30 +847,33 @@
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border-4 border-indigo-200 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-2xl font-bold text-slate-800 flex items-center gap-2">
-          <span>🐙</span> How to Host Free on GitHub Pages
+          <span>🐙</span> One-Time Fine-Grained Token Setup
         </h3>
         <button id="closeGithubGuideBtn" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">
           ✖
         </button>
       </div>
 
-      <ol class="space-y-4 text-sm sm:text-base text-slate-700 list-decimal pl-5">
+      <ol class="space-y-3.5 text-sm sm:text-base text-slate-700 list-decimal pl-5">
         <li>
-          <strong>Create a <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/</code> folder</strong> in your <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">kid-learn-hub</code> repository and upload your kid's PDFs, MP4 videos, MP3 audio stories, and images there.
+          Open GitHub → click your profile avatar → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong> → <strong>Generate new token</strong>.
         </li>
         <li>
-          <strong>Add your items in Parent Setup</strong> using relative paths like <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/dinosaurs.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/abc-song.mp3</code> (do not start with a leading <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">/</code>).
+          Under <strong>Repository access</strong>, select <strong>Only select repositories</strong> and choose <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">kid-learn-hub</code>.
         </li>
         <li>
-          <strong>Click "Download config.json"</strong> and upload that <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">config.json</code> file into the root of your GitHub repository right next to <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code>.
+          Expand <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>, and generate the token.
         </li>
         <li>
-          <strong>Open on your kid's iPad:</strong> Launch your Home Screen shortcut and tap <strong>Refresh</strong> anytime you publish new lessons to GitHub!
+          Paste that token into the <strong>GitHub Repository Connection</strong> box in Parent Setup on your laptop/phone and click <strong>Save & Test Connection</strong>. Your token stays strictly in your own browser's <code>localStorage</code> and is never shared with your kid's iPad.
+        </li>
+        <li>
+          Whenever you upload a file or delete a card, KidLearn Hub automatically commits the media file to <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/</code> and updates <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">config.json</code>. GitHub Pages updates live in ~30–60 seconds!
         </li>
       </ol>
 
-      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-sky-900">
-        <strong>Why <code class="bg-sky-100 px-1 rounded">config.json</code> is great for iPad:</strong> Your media files live reliably in GitHub Pages rather than temporary browser storage, so iPadOS never clears your kid's books or videos.
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+        <strong>Tip for Large Videos:</strong> GitHub's browser API works best for files under <strong>25–50 MB</strong> (hard limit 100 MB). For long movies, switch to the <strong>External Link / Story Note</strong> tab and paste a YouTube or direct <code>https://</code> MP4 link!
       </div>
 
       <div class="flex justify-end">
@@ -553,185 +896,11 @@
       'use strict';
 
       /* ------------------------------------------------------------
-         1. SELF-CONTAINED DEMO ASSETS & DEFAULT SAMPLE LIBRARY
-         (Used only if ./config.json is missing on first launch)
-      ------------------------------------------------------------ */
-      function createSamplePdfDataUri() {
-        const pdfText = `%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 612 792] /Contents 5 0 R >> endobj
-4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
-5 0 obj << /Length 265 >> stream
-BT
-/F1 28 Tf
-60 700 Td
-(Welcome to KidLearn Hub!) Tj
-/F1 16 Tf
-0 -45 Td
-(This is a sample built-in PDF storybook page.) Tj
-0 -30 Td
-(Add your own PDFs to media/ and list them in config.json!) Tj
-0 -45 Td
-(Great job reading today!) Tj
-ET
-endstream endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000229 00000 n 
-0000000297 00000 n 
-trailer << /Size 6 /Root 1 0 R >>
-startxref
-614
-%%EOF`;
-        return 'data:application/pdf;base64,' + btoa(pdfText);
-      }
-
-      function createSampleSvgImageUri() {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#1e3a8a"/>
-            </linearGradient>
-          </defs>
-          <rect width="800" height="500" fill="url(#sky)"/>
-          <circle cx="120" cy="90" r="3" fill="#fff"/>
-          <circle cx="280" cy="60" r="2" fill="#fde047"/>
-          <circle cx="650" cy="80" r="3" fill="#fff"/>
-          <circle cx="710" cy="180" r="2.5" fill="#bae6fd"/>
-          <circle cx="140" cy="250" r="70" fill="#f59e0b"/>
-          <circle cx="140" cy="250" r="84" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 8"/>
-          <circle cx="310" cy="250" r="26" fill="#38bdf8"/>
-          <path d="M298 242 Q312 235 322 248 Q310 262 296 254 Z" fill="#4ade80"/>
-          <circle cx="440" cy="250" r="20" fill="#f87171"/>
-          <ellipse cx="600" cy="250" rx="85" ry="22" fill="none" stroke="#fde68a" stroke-width="8" transform="rotate(-18 600 250)"/>
-          <circle cx="600" cy="250" r="42" fill="#fcd34d"/>
-          <text x="400" y="430" font-family="sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle">Our Solar System: Sun, Earth, Mars &amp; Saturn</text>
-        </svg>`;
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
-
-      function createSampleWavDataUri() {
-        const sampleRate = 22050;
-        const notes = [
-          { freq: 523.25, dur: 0.25 },
-          { freq: 659.25, dur: 0.25 },
-          { freq: 783.99, dur: 0.25 },
-          { freq: 1046.5, dur: 0.45 },
-          { freq: 783.99, dur: 0.25 },
-          { freq: 1046.5, dur: 0.65 }
-        ];
-        const totalSamples = Math.floor(notes.reduce((sum, n) => sum + n.dur, 0) * sampleRate);
-        const buffer = new ArrayBuffer(44 + totalSamples * 2);
-        const view = new DataView(buffer);
-
-        function writeStr(offset, str) {
-          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-        }
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + totalSamples * 2, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, totalSamples * 2, true);
-
-        let sampleIndex = 0;
-        notes.forEach((note) => {
-          const count = Math.floor(note.dur * sampleRate);
-          for (let i = 0; i < count; i++) {
-            const t = i / sampleRate;
-            const env = Math.min(1, i / 400) * Math.max(0, 1 - i / count);
-            const val = Math.sin(2 * Math.PI * note.freq * t) * 0.35 * env;
-            view.setInt16(44 + sampleIndex * 2, val * 32767, true);
-            sampleIndex++;
-          }
-        });
-
-        let binary = '';
-        const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-        return 'data:audio/wav;base64,' + btoa(binary);
-      }
-
-      const DEFAULT_CONFIG = {
-        hubTitle: 'KidLearn Hub',
-        hubSubtitle: 'Tap any card to explore, watch, read & listen!',
-        items: [
-          {
-            id: 'sample-pdf-1',
-            title: 'My First Space Storybook',
-            type: 'pdf',
-            topic: 'Reading',
-            emoji: '📕',
-            color: 'rose',
-            src: createSamplePdfDataUri(),
-            suggestedRepoPath: 'media/space-storybook.pdf',
-            description: 'Read a fun mini storybook right inside the built-in PDF reader!'
-          },
-          {
-            id: 'sample-img-1',
-            title: 'Solar System Poster',
-            type: 'image',
-            topic: 'Science',
-            emoji: '🪐',
-            color: 'sky',
-            src: createSampleSvgImageUri(),
-            suggestedRepoPath: 'media/solar-system.png',
-            description: 'Zoom in to explore the Sun, Earth, Mars, and Saturn\'s bright rings.'
-          },
-          {
-            id: 'sample-audio-1',
-            title: 'Happy Learning Chime',
-            type: 'audio',
-            topic: 'Music & Audio',
-            emoji: '🎵',
-            color: 'purple',
-            src: createSampleWavDataUri(),
-            suggestedRepoPath: 'media/story-time.mp3',
-            description: 'Tap the big Play button to listen with dancing sound bars!'
-          },
-          {
-            id: 'sample-video-1',
-            title: 'Space Rocket Launch (Video Demo)',
-            type: 'video',
-            topic: 'Science',
-            emoji: '🚀',
-            color: 'orange',
-            src: '',
-            suggestedRepoPath: 'media/rocket-launch.mp4',
-            isDemoVideo: true,
-            description: 'Watch an animated rocket countdown or replace with your own MP4 video.'
-          },
-          {
-            id: 'sample-note-1',
-            title: 'Fun Facts About Sea Turtles',
-            type: 'note',
-            topic: 'Art & Animals',
-            emoji: '🐢',
-            color: 'emerald',
-            src: '',
-            description: 'Sea turtles have lived in Earth\'s oceans for more than 100 million years! Unlike land tortoises, sea turtles cannot pull their heads or flippers inside their shells. They use their long front flippers like underwater wings to glide gracefully through the ocean.'
-          }
-        ]
-      };
-
-      /* ------------------------------------------------------------
-         2. APPLICATION STATE & COLOR THEMES
+         2. APPLICATION STATE, GITHUB SETTINGS & COLOR THEMES
          (./config.json is always the primary source of truth!)
       ------------------------------------------------------------ */
       const STARS_KEY = 'kidlearn_hub_stars_v1';
+      const GH_SETTINGS_KEY = 'kidlearn_hub_gh_creds_v1';
 
       const COLOR_THEMES = {
         sky:     { cardBg: 'bg-sky-50',     border: 'border-sky-300',     badge: 'bg-sky-200 text-sky-900',       btn: 'bg-sky-500 hover:bg-sky-600 text-white' },
@@ -757,14 +926,218 @@ startxref
         parentMode: false,
         selectedTopic: 'All',
         selectedType: 'all',
+        searchQuery: '',
         activeViewerIndex: -1,
         stars: 0,
         completedIds: [],
-        loadedFromConfigJson: false
+        loadedFromConfigJson: false,
+        formInputMode: 'upload', // 'upload' or 'link'
+        selectedUploadFile: null,
+        gh: {
+          owner: 'personal2santy',
+          repo: 'kid-learn-hub',
+          branch: 'main',
+          folder: 'media',
+          token: '',
+          connected: false
+        }
       };
 
       /* ------------------------------------------------------------
-         3. FETCH ./config.json WITH CACHE-BUSTING
+         3. GITHUB REST API HELPERS (Zero-Backend Direct Commits)
+      ------------------------------------------------------------ */
+      function loadGhSettings() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(GH_SETTINGS_KEY) || 'null');
+          if (raw && typeof raw === 'object') {
+            appState.gh.owner = raw.owner || 'personal2santy';
+            appState.gh.repo = raw.repo || 'kid-learn-hub';
+            appState.gh.branch = raw.branch || 'main';
+            appState.gh.folder = raw.folder || 'media';
+            appState.gh.token = raw.token || '';
+          }
+        } catch (e) {}
+
+        document.getElementById('ghOwnerInput').value = appState.gh.owner;
+        document.getElementById('ghRepoInput').value = appState.gh.repo;
+        document.getElementById('ghBranchInput').value = appState.gh.branch;
+        document.getElementById('ghFolderInput').value = appState.gh.folder;
+        document.getElementById('ghTokenInput').value = appState.gh.token;
+        updateGhConnectionBadge();
+      }
+
+      function saveGhSettingsFromInputs() {
+        appState.gh.owner = document.getElementById('ghOwnerInput').value.trim() || 'personal2santy';
+        appState.gh.repo = document.getElementById('ghRepoInput').value.trim() || 'kid-learn-hub';
+        appState.gh.branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+        appState.gh.folder = (document.getElementById('ghFolderInput').value.trim() || 'media').replace(/^\/+|\/+$/g, '');
+        appState.gh.token = document.getElementById('ghTokenInput').value.trim();
+
+        try {
+          localStorage.setItem(GH_SETTINGS_KEY, JSON.stringify({
+            owner: appState.gh.owner,
+            repo: appState.gh.repo,
+            branch: appState.gh.branch,
+            folder: appState.gh.folder,
+            token: appState.gh.token
+          }));
+        } catch (e) {}
+        updateGhConnectionBadge();
+      }
+
+      function updateGhConnectionBadge() {
+        const badge = document.getElementById('ghConnectionBadge');
+        const submitBtn = document.getElementById('submitItemBtn');
+        const isEditing = Boolean(document.getElementById('editingItemId').value);
+
+        if (appState.gh.token) {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+          badge.textContent = appState.gh.connected
+            ? `🟢 Connected to ${appState.gh.owner}/${appState.gh.repo}`
+            : `🟡 Token Saved (${appState.gh.owner}/${appState.gh.repo})`;
+          if (!isEditing) {
+            submitBtn.textContent = appState.formInputMode === 'upload'
+              ? '🚀 Upload & Publish to GitHub'
+              : '🚀 Save & Publish to GitHub';
+          }
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+          badge.textContent = '⚪ Not Connected (Manual JSON Mode)';
+          if (!isEditing) {
+            submitBtn.textContent = '✨ Add Card to Local Preview';
+          }
+        }
+      }
+
+      function ghApiHeaders() {
+        return {
+          'Authorization': `Bearer ${appState.gh.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+      }
+
+      function encodeRepoPath(repoPath) {
+        return repoPath.split('/').map(encodeURIComponent).join('/');
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result || '');
+            const commaIdx = result.indexOf(',');
+            resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
+          };
+          reader.onerror = () => reject(new Error('Failed to read file in browser'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function testGithubConnection() {
+        saveGhSettingsFromInputs();
+        if (!appState.gh.token) {
+          showToast('Paste your Fine-Grained GitHub Token first', '⚠️');
+          return false;
+        }
+        try {
+          const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}`;
+          const resp = await fetch(url, { headers: ghApiHeaders() });
+          if (!resp.ok) {
+            const errBody = await resp.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${resp.status}`);
+          }
+          const repoInfo = await resp.json();
+          if (repoInfo.permissions && repoInfo.permissions.push === false) {
+            throw new Error('Token lacks write (Contents) permission on this repo');
+          }
+          appState.gh.connected = true;
+          updateGhConnectionBadge();
+          showToast(`Connected to ${appState.gh.owner}/${appState.gh.repo}!`, '🟢');
+          return true;
+        } catch (err) {
+          appState.gh.connected = false;
+          updateGhConnectionBadge();
+          showToast(`GitHub connection failed: ${err.message}`, '❌');
+          return false;
+        }
+      }
+
+      async function getGithubFileSha(repoPath) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(appState.gh.branch)}`;
+        const resp = await fetch(url, { headers: ghApiHeaders(), cache: 'no-store' });
+        if (resp.status === 404) return null;
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          throw new Error(errBody.message || `Failed to inspect ${repoPath}`);
+        }
+        const data = await resp.json();
+        return data.sha || null;
+      }
+
+      async function putGithubFileBase64(repoPath, base64Content, commitMessage) {
+        const existingSha = await getGithubFileSha(repoPath);
+        const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${encodeRepoPath(repoPath)}`;
+        const payload = {
+          message: commitMessage,
+          content: base64Content,
+          branch: appState.gh.branch
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const resp = await fetch(url, {
+          method: 'PUT',
+          headers: ghApiHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          const errBody = await resp.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub upload failed (${resp.status})`);
+        }
+        return await resp.json();
+      }
+
+      async function deleteGithubFileIfExists(repoPath, commitMessage) {
+        const existingSha = await getGithubFileSha(repoPath);
+        if (!existingSha) return;
+        const url = `https://api.github.com/repos/${encodeURIComponent(appState.gh.owner)}/${encodeURIComponent(appState.gh.repo)}/contents/${encodeRepoPath(repoPath)}`;
+        await fetch(url, {
+          method: 'DELETE',
+          headers: ghApiHeaders(),
+          body: JSON.stringify({
+            message: commitMessage,
+            sha: existingSha,
+            branch: appState.gh.branch
+          })
+        });
+      }
+
+      async function commitConfigJsonToGithub(commitMessage = 'Update KidLearn Hub config.json') {
+        const jsonString = JSON.stringify(buildExportConfigObject(), null, 2);
+        const b64 = utf8ToBase64(jsonString);
+        await putGithubFileBase64('config.json', b64, commitMessage);
+      }
+
+      function setPublishProgress(visible, stepText = '', pct = 0) {
+        const box = document.getElementById('publishProgressBox');
+        box.classList.toggle('hidden', !visible);
+        if (visible) {
+          document.getElementById('publishStatusStep').textContent = stepText;
+          document.getElementById('publishStatusPct').textContent = `${pct}%`;
+          document.getElementById('publishProgressBar').style.width = `${pct}%`;
+        }
+      }
+
+      /* ------------------------------------------------------------
+         4. FETCH ./config.json WITH CACHE-BUSTING
       ------------------------------------------------------------ */
       async function fetchConfigJson(showFeedback = false) {
         const banner = document.getElementById('configStatusBanner');
@@ -796,13 +1169,12 @@ startxref
           }
           return true;
         } catch (err) {
-          // Graceful fallback to built-in demo cards if config.json does not exist yet
           appState.hubTitle = DEFAULT_CONFIG.hubTitle;
           appState.hubSubtitle = DEFAULT_CONFIG.hubSubtitle;
           appState.items = [...DEFAULT_CONFIG.items];
           appState.loadedFromConfigJson = false;
 
-          bannerText.innerHTML = 'Showing built-in demo cards (<code>./config.json</code> not found yet). Use <strong>Parent Setup</strong> to generate your <code>config.json</code>.';
+          bannerText.innerHTML = 'Showing built-in demo cards (<code>./config.json</code> not found yet). Open <strong>Parent Setup</strong> to upload your first file!';
           banner.classList.remove('hidden');
 
           syncHeaderUI();
@@ -816,7 +1188,6 @@ startxref
       }
 
       async function initApp() {
-        // Load lightweight kid star progress (safe if cleared)
         try {
           const savedStars = JSON.parse(localStorage.getItem(STARS_KEY) || 'null');
           if (savedStars && typeof savedStars.stars === 'number') {
@@ -825,6 +1196,7 @@ startxref
           }
         } catch (e) {}
 
+        loadGhSettings();
         bindEvents();
         await fetchConfigJson(false);
       }
@@ -1184,10 +1556,15 @@ startxref
       }
 
       function getFilteredItems() {
+        const q = appState.searchQuery.trim().toLowerCase();
         return appState.items.filter((item) => {
           const topicMatch = appState.selectedTopic === 'All' || item.topic === appState.selectedTopic;
           const typeMatch = appState.selectedType === 'all' || item.type === appState.selectedType;
-          return topicMatch && typeMatch;
+          const searchMatch = !q ||
+            (item.title && item.title.toLowerCase().includes(q)) ||
+            (item.topic && item.topic.toLowerCase().includes(q)) ||
+            (item.description && item.description.toLowerCase().includes(q));
+          return topicMatch && typeMatch && searchMatch;
         });
       }
 
@@ -1237,10 +1614,11 @@ startxref
         emptyBox.classList.add('hidden');
 
         grid.innerHTML = filtered
-          .map((item) => {
+          .map((item, visibleIdx) => {
             const theme = COLOR_THEMES[item.color] || COLOR_THEMES.sky;
             const tMeta = TYPE_META[item.type] || TYPE_META.note;
             const isDone = appState.completedIds.includes(item.id);
+            const fullIdx = appState.items.findIndex((x) => x.id === item.id);
 
             return `
               <article
@@ -1283,17 +1661,37 @@ startxref
 
                   <!-- Parent Mode Controls (Only visible in Parent Setup) -->
                   ${appState.parentMode ? `
-                    <div class="parent-card-controls pt-2 border-t-2 border-dashed border-slate-300 flex items-center justify-between gap-2 text-xs" onclick="event.stopPropagation()">
-                      <span class="truncate font-mono text-slate-500 max-w-[55%]" title="${escapeHtml(item.src || 'Built-in Note')}">
+                    <div class="parent-card-controls pt-2 border-t-2 border-dashed border-slate-300 flex items-center justify-between gap-1.5 text-xs" onclick="event.stopPropagation()">
+                      <span class="truncate font-mono text-slate-500 max-w-[42%]" title="${escapeHtml(item.src || 'Built-in Note')}">
                         ${escapeHtml(item.src || item.suggestedRepoPath || 'Note')}
                       </span>
-                      <div class="flex items-center gap-1.5 shrink-0">
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          data-move-dir="-1"
+                          data-item-id="${escapeHtml(item.id)}"
+                          ${fullIdx <= 0 ? 'disabled' : ''}
+                          title="Move Earlier"
+                          class="move-item-btn px-2 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-slate-800 font-bold transition"
+                        >
+                          ⬆️
+                        </button>
+                        <button
+                          type="button"
+                          data-move-dir="1"
+                          data-item-id="${escapeHtml(item.id)}"
+                          ${fullIdx >= appState.items.length - 1 ? 'disabled' : ''}
+                          title="Move Later"
+                          class="move-item-btn px-2 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-35 text-slate-800 font-bold transition"
+                        >
+                          ⬇️
+                        </button>
                         <button
                           type="button"
                           data-edit-id="${escapeHtml(item.id)}"
                           class="edit-item-btn px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold transition"
                         >
-                          ✏️ Edit
+                          ✏️
                         </button>
                         <button
                           type="button"
@@ -1321,6 +1719,24 @@ startxref
           });
         });
 
+        // Parent reorder buttons
+        grid.querySelectorAll('.move-item-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-item-id');
+            const dir = Number(btn.getAttribute('data-move-dir'));
+            const idx = appState.items.findIndex((i) => i.id === id);
+            const swapIdx = idx + dir;
+            if (idx !== -1 && swapIdx >= 0 && swapIdx < appState.items.length) {
+              const temp = appState.items[idx];
+              appState.items[idx] = appState.items[swapIdx];
+              appState.items[swapIdx] = temp;
+              renderAll();
+              showToast('Order updated — click "Commit Current Card Order" or edit to save!', '↕️');
+            }
+          });
+        });
+
         // Parent edit button
         grid.querySelectorAll('.edit-item-btn').forEach((btn) => {
           btn.addEventListener('click', (e) => {
@@ -1331,14 +1747,31 @@ startxref
           });
         });
 
-        // Parent delete button
+        // Parent delete button (removes card & optionally deletes media/ file + commits config.json)
         grid.querySelectorAll('.delete-item-btn').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
+          btn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const id = btn.getAttribute('data-delete-id');
+            const target = appState.items.find((i) => i.id === id);
+            if (!target) return;
+
             appState.items = appState.items.filter((i) => i.id !== id);
             renderAll();
-            showToast('Card removed — remember to download config.json!', '🗑️');
+
+            if (appState.gh.token) {
+              try {
+                showToast('Deleting from GitHub & updating config.json...', '⏳');
+                if (target.src && target.src.startsWith(appState.gh.folder + '/')) {
+                  await deleteGithubFileIfExists(target.src, `Delete media file ${target.src}`);
+                }
+                await commitConfigJsonToGithub(`Remove "${target.title}" from KidLearn Hub`);
+                showToast('Removed & committed config.json to GitHub!', '🗑️');
+              } catch (err) {
+                showToast(`Removed locally, but GitHub commit failed: ${err.message}`, '⚠️');
+              }
+            } else {
+              showToast('Card removed — download config.json to save!', '🗑️');
+            }
           });
         });
       }
@@ -1397,46 +1830,30 @@ startxref
           renderPdfViewer(stage, resolvedUrl, item);
         } else if (item.type === 'video') {
           renderVideoViewer(stage, resolvedUrl, item);
-        } else if (item.type === 'audio') {
-          renderAudioViewer(stage, resolvedUrl, item);
-        } else if (item.type === 'image') {
-          renderImageViewer(stage, resolvedUrl, item);
-        } else {
-          renderNoteViewer(stage, item);
-        }
+      // 6B. Custom Large-Control HTML5 Video Player (Supports MP4/WebM & YouTube Embeds)
+      function extractYouTubeEmbedUrl(rawUrl) {
+        if (!rawUrl) return null;
+        try {
+          const u = new URL(rawUrl, window.location.origin);
+          let videoId = '';
+          if (u.hostname.includes('youtu.be')) {
+            videoId = u.pathname.replace(/^\//, '').split('/')[0];
+          } else if (u.hostname.includes('youtube.com')) {
+            if (u.pathname.startsWith('/embed/')) {
+              videoId = u.pathname.split('/')[2];
+            } else if (u.pathname.startsWith('/shorts/')) {
+              videoId = u.pathname.split('/')[2];
+            } else {
+              videoId = u.searchParams.get('v') || '';
+            }
+          }
+          if (videoId) {
+            return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1`;
+          }
+        } catch (e) {}
+        return null;
       }
 
-      function closeViewer() {
-        cleanupViewerResources();
-        document.getElementById('viewerModal').classList.add('hidden');
-        document.body.style.overflow = '';
-        appState.activeViewerIndex = -1;
-      }
-
-      // 5A. Embedded PDF Viewer (with prominent iPad Full-Screen PDF fallback button)
-      function renderPdfViewer(stage, url, item) {
-        if (!url) {
-          stage.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center max-w-md"><p class="font-display text-xl font-bold text-slate-800">No PDF file path set yet.</p></div>`;
-          return;
-        }
-        stage.innerHTML = `
-          <div class="w-full h-full max-w-5xl flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm">
-              <span>📕 Scroll inside or tap the yellow button to read all pages full-screen on iPad</span>
-              <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 font-display font-bold hover:bg-amber-300 shadow-sm transition">
-                📖 Open Full Screen PDF
-              </a>
-            </div>
-            <iframe
-              src="${escapeHtml(url)}"
-              title="${escapeHtml(item.title)}"
-              class="w-full flex-1 rounded-2xl bg-white border-4 border-slate-700 shadow-2xl min-h-[60vh]"
-            ></iframe>
-          </div>
-        `;
-      }
-
-      // 6B. Custom Large-Control HTML5 Video Player (+ Built-in Rocket Canvas Demo if sample)
       function renderVideoViewer(stage, url, item) {
         if (item.isDemoVideo && !url) {
           stage.innerHTML = `
@@ -1444,11 +1861,27 @@ startxref
               <canvas id="demoRocketCanvas" class="w-full aspect-video block bg-slate-900"></canvas>
               <div class="p-4 bg-slate-800 flex items-center justify-between text-white">
                 <span class="font-display text-base sm:text-lg">🚀 Interactive Rocket Launch Preview</span>
-                <span class="text-xs bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">Add your own .mp4 in Parent Setup!</span>
+                <span class="text-xs bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">Upload your own .mp4 in Parent Setup!</span>
               </div>
             </div>
           `;
           startRocketDemoCanvas();
+          return;
+        }
+
+        const ytEmbed = extractYouTubeEmbedUrl(url);
+        if (ytEmbed) {
+          stage.innerHTML = `
+            <div class="w-full max-w-4xl bg-black rounded-3xl border-4 border-sky-400 overflow-hidden shadow-2xl">
+              <iframe
+                src="${escapeHtml(ytEmbed)}"
+                title="${escapeHtml(item.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                class="w-full aspect-video border-0"
+              ></iframe>
+            </div>
+          `;
           return;
         }
 
@@ -1486,18 +1919,131 @@ startxref
           vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 10);
         });
       }
+      function setFormInputMode(mode) {
+        appState.formInputMode = mode;
+        const isUpload = mode === 'upload';
 
-      function startRocketDemoCanvas() {
-        const canvas = document.getElementById('demoRocketCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let yOffset = 0;
+        const tabUpload = document.getElementById('tabUploadFileBtn');
+        const tabLink = document.getElementById('tabLinkOrNoteBtn');
+        tabUpload.className = isUpload
+          ? 'py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5'
+          : 'py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+        tabLink.className = !isUpload
+          ? 'py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition flex items-center justify-center gap-1.5'
+          : 'py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
 
-        function resize() {
-          const rect = canvas.getBoundingClientRect();
-          canvas.width = rect.width || 640;
-          canvas.height = rect.height || 360;
+        document.getElementById('uploadDropzonePanel').classList.toggle('hidden', !isUpload);
+        document.getElementById('itemSrcLabel').textContent = isUpload
+          ? 'Target GitHub Repository Path (auto-filled when selecting a file) *'
+          : 'Direct HTTPS URL or YouTube Link (leave blank if Story Note) *';
+        document.getElementById('itemSrcHint').innerHTML = isUpload
+          ? 'The selected file will be uploaded directly to this path in your repo and saved in <code class="bg-slate-200 px-1 rounded">config.json</code>.'
+          : 'Paste a direct <code>https://</code> MP4/PDF/MP3 URL or a YouTube video link (automatically converted to a clean kid-safe embed).';
+
+        updateGhConnectionBadge();
+      }
+
+      function sanitizeRepoFilename(rawName) {
+        const dotIdx = rawName.lastIndexOf('.');
+        const base = dotIdx !== -1 ? rawName.slice(0, dotIdx) : rawName;
+        const ext = dotIdx !== -1 ? rawName.slice(dotIdx).toLowerCase() : '';
+        const cleanBase = base
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'lesson-file';
+        return cleanBase + ext;
+      }
+
+      function humanTitleFromFilename(rawName) {
+        const dotIdx = rawName.lastIndexOf('.');
+        const base = dotIdx !== -1 ? rawName.slice(0, dotIdx) : rawName;
+        return base
+          .replace(/[-_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function detectMediaTypeFromFile(file) {
+        const name = (file.name || '').toLowerCase();
+        const mime = (file.type || '').toLowerCase();
+        if (mime === 'application/pdf' || name.endsWith('.pdf')) return { type: 'pdf', emoji: '📕', color: 'rose' };
+        if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/.test(name)) return { type: 'video', emoji: '🎬', color: 'orange' };
+        if (mime.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac)$/.test(name)) return { type: 'audio', emoji: '🎧', color: 'purple' };
+        if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(name)) return { type: 'image', emoji: '🖼️', color: 'sky' };
+        return { type: 'pdf', emoji: '📘', color: 'sky' };
+      }
+
+      function handlePickedUploadFile(file) {
+        if (!file) return;
+        const sizeMb = file.size / (1024 * 1024);
+        const warnBanner = document.getElementById('fileSizeWarningBanner');
+
+        if (sizeMb > 95) {
+          warnBanner.textContent = `❌ File is ${sizeMb.toFixed(1)} MB, which exceeds GitHub's 100 MB API limit. Host large videos externally and use the "External Link / Story Note" tab instead.`;
+          warnBanner.classList.remove('hidden');
+          appState.selectedUploadFile = null;
+          return;
+        } else if (sizeMb > 25) {
+          warnBanner.textContent = `⚠️ File is ${sizeMb.toFixed(1)} MB. GitHub uploads work best under 25 MB—upload may take 15–30 seconds.`;
+          warnBanner.classList.remove('hidden');
+        } else {
+          warnBanner.classList.add('hidden');
         }
+
+        appState.selectedUploadFile = file;
+        const detected = detectMediaTypeFromFile(file);
+        const folder = (document.getElementById('ghFolderInput').value.trim() || 'media').replace(/^\/+|\/+$/g, '');
+        const cleanName = sanitizeRepoFilename(file.name);
+
+        document.getElementById('selectedFileHeadline').textContent = `✅ Ready: ${file.name} (${sizeMb.toFixed(2)} MB)`;
+        document.getElementById('selectedFileSubtext').textContent = `Will upload to ${folder}/${cleanName}`;
+
+        const titleInput = document.getElementById('itemTitle');
+        if (!titleInput.value.trim()) {
+          titleInput.value = humanTitleFromFilename(file.name);
+        }
+        document.getElementById('itemType').value = detected.type;
+        document.getElementById('itemEmoji').value = detected.emoji;
+        document.getElementById('itemColor').value = detected.color;
+        document.getElementById('itemSrc').value = `${folder}/${cleanName}`;
+      }
+
+      function populateFormForEdit(item) {
+        document.getElementById('editingItemId').value = item.id;
+        document.getElementById('itemTitle').value = item.title || '';
+        document.getElementById('itemType').value = item.type || 'pdf';
+        document.getElementById('itemTopic').value = item.topic || 'General';
+        document.getElementById('itemEmoji').value = item.emoji || '📕';
+        document.getElementById('itemColor').value = item.color || 'sky';
+        document.getElementById('itemSrc').value = (item.src && !item.src.startsWith('data:'))
+          ? item.src
+          : (item.suggestedRepoPath || '');
+        document.getElementById('itemDescription').value = item.description || '';
+
+        setFormInputMode('link');
+        document.getElementById('formHeadingText').innerHTML = '<span>✏️</span> Edit Learning Card';
+        document.getElementById('submitItemBtn').textContent = appState.gh.token
+          ? '💾 Save & Commit to GitHub'
+          : '💾 Save Card Changes';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        document.getElementById('parentSetupPanel').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function resetItemForm() {
+        document.getElementById('addItemForm').reset();
+        document.getElementById('editingItemId').value = '';
+        document.getElementById('itemEmoji').value = '📕';
+        appState.selectedUploadFile = null;
+        document.getElementById('selectedFileHeadline').textContent = 'Tap or drop a PDF, Video, Audio, or Image file here';
+        document.getElementById('selectedFileSubtext').textContent = 'Auto-detects media type & prepares clean repo filename (recommended < 25 MB, max 95 MB)';
+        document.getElementById('fileSizeWarningBanner').classList.add('hidden');
+        setPublishProgress(false);
+        setFormInputMode('upload');
+        document.getElementById('formHeadingText').innerHTML = '<span>➕</span> Add New Learning Card';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        updateGhConnectionBadge();
+      }
         resize();
 
         function draw() {
@@ -1781,6 +2327,56 @@ startxref
           fetchConfigJson(true);
         });
 
+        // Search Bar
+        document.getElementById('searchLibraryInput').addEventListener('input', (e) => {
+          appState.searchQuery = e.target.value;
+          renderCards();
+        });
+
+        // GitHub Connection Controls
+        document.getElementById('toggleTokenVisBtn').addEventListener('click', () => {
+          const inp = document.getElementById('ghTokenInput');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
+        document.getElementById('testGhConnBtn').addEventListener('click', testGithubConnection);
+
+        document.getElementById('clearGhTokenBtn').addEventListener('click', () => {
+          document.getElementById('ghTokenInput').value = '';
+          appState.gh.token = '';
+          appState.gh.connected = false;
+          saveGhSettingsFromInputs();
+          showToast('Saved GitHub token cleared from this browser', '🧹');
+        });
+
+        // Mode Tabs & File Drag/Drop
+        document.getElementById('tabUploadFileBtn').addEventListener('click', () => setFormInputMode('upload'));
+        document.getElementById('tabLinkOrNoteBtn').addEventListener('click', () => setFormInputMode('link'));
+
+        const fileInput = document.getElementById('mediaFileInput');
+        const dropzone = document.getElementById('fileDropzoneLabel');
+
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handlePickedUploadFile(e.target.files[0]);
+          }
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-indigo-600', 'bg-indigo-100');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-indigo-600', 'bg-indigo-100');
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-indigo-600', 'bg-indigo-100');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handlePickedUploadFile(e.dataTransfer.files[0]);
+          }
+        });
+
         // Toggle Parent Setup Drawer
         document.getElementById('toggleParentModeBtn').addEventListener('click', () => {
           toggleParentDrawer();
@@ -1813,9 +2409,11 @@ startxref
           document.getElementById('itemEmoji').value = map[e.target.value] || '🌟';
         });
 
-        // Add or Update Item Form Submission
-        document.getElementById('addItemForm').addEventListener('submit', (e) => {
+        // Add / Upload / Update Item Form Submission
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          saveGhSettingsFromInputs();
+
           const editingId = document.getElementById('editingItemId').value;
           const title = document.getElementById('itemTitle').value.trim();
           const type = document.getElementById('itemType').value;
@@ -1824,161 +2422,118 @@ startxref
           const color = document.getElementById('itemColor').value;
           const description = document.getElementById('itemDescription').value.trim();
           const rawSrc = document.getElementById('itemSrc').value.trim();
+          const submitBtn = document.getElementById('submitItemBtn');
 
           if (type !== 'note' && !rawSrc) {
-            showToast('Please enter a GitHub path (e.g., media/lesson.pdf) or HTTPS URL', '⚠️');
+            showToast('Please select a file or enter a URL/path', '⚠️');
             return;
           }
 
-          if (editingId) {
-            const idx = appState.items.findIndex((i) => i.id === editingId);
-            if (idx !== -1) {
-              appState.items[idx] = {
-                ...appState.items[idx],
+          if (appState.formInputMode === 'upload' && !editingId && !appState.selectedUploadFile && type !== 'note') {
+            showToast('Choose a file to upload or switch to the External Link / Story Note tab', '⚠️');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-60');
+
+          try {
+            // Step 1: If uploading a file and GitHub token is configured, push binary file to repo
+            if (appState.formInputMode === 'upload' && appState.selectedUploadFile && type !== 'note') {
+              if (!appState.gh.token) {
+                throw new Error('Add your GitHub Fine-Grained Token above first (or use Manual JSON Export)');
+              }
+              setPublishProgress(true, `1/2 Reading & uploading ${rawSrc} to GitHub...`, 35);
+              const fileBase64 = await fileToBase64(appState.selectedUploadFile);
+              await putGithubFileBase64(rawSrc, fileBase64, `Upload learning media: ${rawSrc}`);
+            }
+
+            // Step 2: Update in-memory items list (stripping built-in placeholder demo cards if this is the first real item)
+            const hasOnlyBuiltInDemos = appState.items.length > 0 && appState.items.every((i) => i.id.startsWith('sample-'));
+            if (hasOnlyBuiltInDemos && !editingId) {
+              appState.items = [];
+            }
+
+            if (editingId) {
+              const idx = appState.items.findIndex((i) => i.id === editingId);
+              if (idx !== -1) {
+                appState.items[idx] = {
+                  ...appState.items[idx],
+                  title,
+                  type,
+                  topic,
+                  emoji,
+                  color,
+                  description,
+                  src: type === 'note' ? '' : rawSrc,
+                  isDemoVideo: false
+                };
+              }
+            } else {
+              appState.items.unshift({
+                id: 'item-' + Date.now(),
                 title,
                 type,
                 topic,
                 emoji,
                 color,
                 description,
-                src: type === 'note' ? '' : rawSrc,
-                isDemoVideo: false
-              };
+                src: type === 'note' ? '' : rawSrc
+              });
             }
-            showToast(`Updated "${title}" — download config.json to publish!`, '✏️');
-          } else {
-            const newItem = {
-              id: 'item-' + Date.now(),
-              title,
-              type,
-              topic,
-              emoji,
-              color,
-              description,
-              src: type === 'note' ? '' : rawSrc
-            };
-            appState.items.unshift(newItem);
-            showToast(`Added "${title}" — download config.json to publish!`, '🎉');
-          }
 
-          renderAll();
-          resetItemForm();
+            // Step 3: Commit updated config.json directly to GitHub if token is present
+            if (appState.gh.token) {
+              setPublishProgress(true, '2/2 Committing updated config.json to GitHub...', 80);
+              await commitConfigJsonToGithub(`${editingId ? 'Update' : 'Add'} "${title}" in KidLearn Hub`);
+              setPublishProgress(true, 'Published! GitHub Pages updates live in ~30–60s.', 100);
+              showToast(`Published "${title}" to GitHub! Live in ~30–60s 🚀`, '🎉');
+            } else {
+              showToast(`Added "${title}" to preview — download config.json to publish!`, '✨');
+            }
+
+            renderAll();
+            setTimeout(() => resetItemForm(), 900);
+          } catch (err) {
+            setPublishProgress(false);
+            showToast(`Publish failed: ${err.message}`, '❌');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-60');
+          }
         });
 
-        // Update Hub Title & Subtitle
-        document.getElementById('saveAppearanceBtn').addEventListener('click', () => {
+        // Update Hub Title & Subtitle (and commit to GitHub if connected)
+        document.getElementById('saveAppearanceBtn').addEventListener('click', async () => {
+          saveGhSettingsFromInputs();
           appState.hubTitle = document.getElementById('hubTitleInput').value.trim() || 'KidLearn Hub';
           appState.hubSubtitle = document.getElementById('hubSubtitleInput').value.trim() || 'Tap any card to explore!';
           syncHeaderUI();
-          showToast('Header updated! Download config.json to save.', '🎨');
-        });
 
-        // Copy config.json to Clipboard (using document.execCommand fallback for iframe/Safari reliability)
-        document.getElementById('copyConfigBtn').addEventListener('click', () => {
-          const jsonText = JSON.stringify(buildExportConfigObject(), null, 2);
-          const tempTextarea = document.createElement('textarea');
-          tempTextarea.value = jsonText;
-          tempTextarea.style.position = 'fixed';
-          tempTextarea.style.opacity = '0';
-          document.body.appendChild(tempTextarea);
-          tempTextarea.select();
-          try {
-            document.execCommand('copy');
-            showToast('Copied config.json to clipboard!', '📋');
-          } catch (err) {
-            showToast('Could not copy — use Download config.json instead', '⚠️');
-          }
-          document.body.removeChild(tempTextarea);
-        });
-
-        // Export / Download config.json for GitHub Pages
-        document.getElementById('exportConfigBtn').addEventListener('click', () => {
-          const exportPayload = buildExportConfigObject();
-          const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'config.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('Downloaded config.json! Commit it next to index.html.', '💾');
-        });
-
-        // Import config.json
-        document.getElementById('importConfigInput').addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
+          if (appState.gh.token) {
             try {
-              const parsed = JSON.parse(ev.target.result);
-              if (!Array.isArray(parsed.items)) throw new Error('Invalid config format');
-              appState.hubTitle = parsed.hubTitle || appState.hubTitle;
-              appState.hubSubtitle = parsed.hubSubtitle || appState.hubSubtitle;
-              appState.items = parsed.items;
-              syncHeaderUI();
-              renderAll();
-              showToast('Imported config.json into preview!', '📥');
+              await commitConfigJsonToGithub('Update KidLearn Hub title & subtitle');
+              showToast('Header saved & committed to GitHub!', '🎨');
             } catch (err) {
-              showToast('Invalid config.json file', '❌');
+              showToast(`Header updated locally, GitHub failed: ${err.message}`, '⚠️');
             }
-          };
-          reader.readAsText(file);
-        });
-
-        // Reload Live config.json from server
-        document.getElementById('reloadFromServerBtn').addEventListener('click', () => {
-          fetchConfigJson(true);
-        });
-
-        // Restore Demo Samples
-        document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
-          appState.items = [...DEFAULT_CONFIG.items];
-          renderAll();
-          showToast('Built-in demo cards loaded!', '🔄');
-        });
-
-        // Reset Stars
-        document.getElementById('resetStarsBtn').addEventListener('click', () => {
-          appState.stars = 0;
-          appState.completedIds = [];
-          persistStars();
-          syncHeaderUI();
-          renderCards();
-          showToast('Star counter reset to 0', '⭐');
-        });
-
-        // Viewer Controls
-        document.getElementById('closeViewerBtn').addEventListener('click', () => {
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          closeViewer();
-        });
-
-        document.getElementById('prevItemBtn').addEventListener('click', () => {
-          if (appState.activeViewerIndex > 0) openViewer(appState.activeViewerIndex - 1);
-        });
-
-        document.getElementById('nextItemBtn').addEventListener('click', () => {
-          const list = getFilteredItems();
-          if (appState.activeViewerIndex < list.length - 1) openViewer(appState.activeViewerIndex + 1);
-        });
-
-        document.getElementById('viewerEarnStarBtn').addEventListener('click', () => {
-          const list = getFilteredItems();
-          const item = list[appState.activeViewerIndex];
-          if (!item) return;
-          if (!appState.completedIds.includes(item.id)) {
-            appState.completedIds.push(item.id);
-            appState.stars += 1;
-            persistStars();
-            syncHeaderUI();
-            renderCards();
-            document.getElementById('viewerEarnStarBtn').innerHTML = '<span>🌟</span><span class="hidden sm:inline">Star Earned!</span>';
-            showToast('Awesome job! You earned a Star! ⭐', '🎉');
           } else {
-            showToast('You already earned the star for this one!', '🌟');
+            showToast('Header updated! Download config.json to save.', '🎨');
+          }
+        });
+
+        // Commit Reordered Cards to GitHub
+        document.getElementById('publishOrderBtn').addEventListener('click', async () => {
+          saveGhSettingsFromInputs();
+          if (!appState.gh.token) {
+            showToast('Connect your GitHub token above or download config.json', '⚠️');
+            return;
+          }
+          try {
+            await commitConfigJsonToGithub('Reorder learning cards in KidLearn Hub');
+            showToast('Card order committed to GitHub!', '⬆️');
+          } catch (err) {
+            showToast(`Could not commit order: ${err.message}`, '❌');
           }
         });
 
