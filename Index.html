@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Mobile / iPad Safari PWA-ready viewport & web app meta tags -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KidLearn Hub" />
+  <meta name="theme-color" content="#fef9c3" />
+  <title>KidLearn Hub 🌟</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fredoka (playful headings) & Inter (clean reading) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'bounce-slow': 'bounce 2.2s infinite',
+            'pulse-ring': 'pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+          },
+          keyframes: {
+            pulseRing: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.8' },
+              '70%': { transform: 'scale(1.25)', opacity: '0' },
+              '100%': { transform: 'scale(1.25)', opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & touch friendliness */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#FDE68A 1.25px, transparent 1.25px), radial-gradient(#BAE6FD 1.25px, #FFFDF7 1.25px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+    .font-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+    }
+    /* Equalizer bars for Audio Player */
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-playing .eq-bar-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-playing .eq-bar-2 { animation: eqBar 0.5s ease-in-out infinite 0.15s; }
+    .eq-playing .eq-bar-3 { animation: eqBar 0.8s ease-in-out infinite 0.3s; }
+    .eq-playing .eq-bar-4 { animation: eqBar 0.6s ease-in-out infinite 0.1s; }
+    .eq-playing .eq-bar-5 { animation: eqBar 0.75s ease-in-out infinite 0.25s; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-amber-200">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-amber-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Kid Title -->
+      <div class="flex items-center gap-3">
+        <div id="appLogoBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md border-2 border-white">
+          🚀
+        </div>
+        <div>
+          <h1 id="hubTitleDisplay" class="font-display text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight leading-none">
+            KidLearn Hub
+          </h1>
+          <p id="hubSubtitleDisplay" class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
+            Tap any card to explore, watch, read & listen!
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Mode Switch & Parent Tools -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Star Counter (Fun reward for kids) -->
+        <div id="kidStarCounter" class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3.5 py-2 rounded-2xl shadow-sm" title="Completed items">
+          <span class="text-xl">⭐</span>
+          <span id="starCountText" class="font-display font-bold text-amber-800 text-base sm:text-lg">0</span>
+        </div>
+
+        <!-- Parent Mode Toggle Button -->
+        <button
+          id="toggleParentModeBtn"
+          type="button"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all shadow-sm border-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 active:scale-95"
+        >
+          <span id="parentBtnIcon">🔒</span>
+          <span id="parentBtnText">Parent Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PARENT SETUP PANEL (COLLAPSIBLE) ==================== -->
+  <section id="parentSetupPanel" class="hidden bg-indigo-50/95 border-b-4 border-indigo-200 shadow-inner">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Top Banner & GitHub Export Controls -->
+      <div class="bg-white rounded-3xl p-5 border-2 border-indigo-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-1">
+            🛠️ Parent & GitHub Hosting Studio
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+            Manage Your Kid's Learning Library
+          </h2>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+            Add files from your GitHub repo (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">media/story.pdf</code>) or upload files from your device to test immediately. When ready for GitHub Pages, click <strong>Export config.json</strong> and commit it next to <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-700 font-mono text-xs">index.html</code>!
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="openGithubGuideBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border-2 border-slate-300 transition active:scale-95"
+          >
+            📘 GitHub Guide
+          </button>
+
+          <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-700 font-semibold text-sm border-2 border-indigo-300 transition active:scale-95">
+            📥 Import config.json
+            <input id="importConfigInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <button
+            id="exportConfigBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm sm:text-base shadow-md border-2 border-indigo-700 transition active:scale-95 flex items-center gap-2"
+          >
+            <span>💾</span>
+            <span>Export config.json</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hub Title Customization + Add New Learning Item Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Add New Item Form (8 cols) -->
+        <form id="addItemForm" class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-4">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <span>➕</span> Add New Learning Card
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Title -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Card Title *</label>
+              <input
+                id="itemTitle"
+                type="text"
+                required
+                placeholder="e.g., Solar System Adventure"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium"
+              />
+            </div>
+
+            <!-- Content Type -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Media / Content Type *</label>
+              <select
+                id="itemType"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white"
+              >
+                <option value="pdf">📕 PDF Book / Worksheet</option>
+                <option value="video">🎬 Video Lesson (MP4/WebM)</option>
+                <option value="audio">🎧 Audio Story / Song (MP3/M4A)</option>
+                <option value="image">🖼️ Picture / Poster / Flashcard</option>
+                <option value="note">📝 Interactive Reading Note / Link</option>
+              </select>
+            </div>
+
+            <!-- Subject / Topic -->
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subject / Topic *</label>
+              <input
+                id="itemTopic"
+                type="text"
+                required
+                list="topicSuggestions"
+                placeholder="e.g., Science, Reading, Math, Music"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium"
+              />
+              <datalist id="topicSuggestions">
+                <option value="Science"></option>
+                <option value="Reading"></option>
+                <option value="Math"></option>
+                <option value="Music & Audio"></option>
+                <option value="Art & Animals"></option>
+              </datalist>
+            </div>
+
+            <!-- Card Icon & Color Theme -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Card Emoji</label>
+                <input
+                  id="itemEmoji"
+                  type="text"
+                  maxlength="4"
+                  value="🌟"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-lg"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Color Theme</label>
+                <select
+                  id="itemColor"
+                  class="w-full px-2.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white"
+                >
+                  <option value="sky">Sky Blue</option>
+                  <option value="amber">Sunny Yellow</option>
+                  <option value="emerald">Mint Green</option>
+                  <option value="rose">Berry Pink</option>
+                  <option value="purple">Grape Purple</option>
+                  <option value="orange">Tangerine</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Source Mode Tabs: Repo Path vs Local File Test -->
+          <div class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-slate-600">File Location or Local Test Upload</span>
+              <div class="inline-flex rounded-xl bg-slate-200 p-1 text-xs font-bold">
+                <button type="button" id="sourceTabPath" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">
+                  📁 GitHub / Web Path
+                </button>
+                <button type="button" id="sourceTabUpload" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                  💻 Upload Local File (Test)
+                </button>
+              </div>
+            </div>
+
+            <!-- Relative Path Input -->
+            <div id="sourcePathContainer">
+              <input
+                id="itemSrc"
+                type="text"
+                placeholder="e.g., media/space-book.pdf or media/planets.mp4"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-mono bg-white"
+              />
+              <p class="text-xs text-slate-500 mt-1">
+                Tip: Put your files inside a <code class="bg-slate-200 px-1 rounded">media/</code> folder in your GitHub repository and enter <code class="bg-slate-200 px-1 rounded">media/filename.ext</code>.
+              </p>
+            </div>
+
+            <!-- Local File Upload Input (Stored in IndexedDB for offline browser testing) -->
+            <div id="sourceUploadContainer" class="hidden space-y-2">
+              <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-indigo-300 rounded-xl bg-white hover:bg-indigo-50/50 cursor-pointer transition">
+                <span class="text-2xl mb-1">📂</span>
+                <span id="uploadedFileNameLabel" class="text-sm font-semibold text-indigo-700">Tap to choose PDF, Video, Audio, or Image</span>
+                <span class="text-xs text-slate-500 mt-0.5">Saved in your browser (IndexedDB) for instant previewing</span>
+                <input id="itemLocalFile" type="file" accept=".pdf,video/*,audio/*,image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Description / Reading Note Content -->
+          <div>
+            <label id="itemDescLabel" class="block text-xs font-bold uppercase text-slate-500 mb-1">
+              Short Kid-Friendly Description (or Full Reading Text for Notes)
+            </label>
+            <textarea
+              id="itemDescription"
+              rows="2"
+              placeholder="Write a fun summary or lesson text for your child..."
+              class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base shadow-md border-2 border-emerald-600 transition active:scale-95"
+            >
+              ✨ Add Card to Hub
+            </button>
+          </div>
+        </form>
+
+        <!-- Right: Customize Hub & Quick Actions (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <span>🎨</span> Hub Appearance
+            </h3>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hub Name</label>
+              <input
+                id="hubTitleInput"
+                type="text"
+                value="KidLearn Hub"
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Welcome Subtitle</label>
+              <input
+                id="hubSubtitleInput"
+                type="text"
+                value="Tap any card to explore, watch, read & listen!"
+                class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm"
+              />
+            </div>
+            <button
+              id="saveAppearanceBtn"
+              type="button"
+              class="w-full py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm transition"
+            >
+              Update Header
+            </button>
+          </div>
+
+          <div class="pt-4 border-t-2 border-slate-100 space-y-2.5">
+            <p class="text-xs font-bold uppercase text-slate-400">Library Utilities</p>
+            <button
+              id="resetSampleDataBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>🔄 Restore Demo Sample Cards</span>
+              <span>→</span>
+            </button>
+            <button
+              id="resetStarsBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold text-xs transition text-left flex items-center justify-between"
+            >
+              <span>⭐ Reset Kid's Star Counter</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN KID LEARNING LIBRARY ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Filter Pills: Topics & Media Types -->
+    <div class="space-y-3">
+      <!-- Topic Filter Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="topicFilterBar">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Media Type Quick Filter -->
+      <div class="flex flex-wrap items-center gap-2" id="typeFilterBar">
+        <button data-type="all" class="type-pill active px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-sm transition">
+          🌈 All Types
+        </button>
+        <button data-type="pdf" class="type-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200 hover:border-rose-300 transition">
+          📕 Books & PDFs
+        </button>
+        <button data-type="video" class="type-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200 hover:border-sky-300 transition">
+          🎬 Videos
+        </button>
+        <button data-type="audio" class="type-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200 hover:border-purple-300 transition">
+          🎧 Audio & Stories
+        </button>
+        <button data-type="image" class="type-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200 hover:border-emerald-300 transition">
+          🖼️ Pictures
+        </button>
+        <button data-type="note" class="type-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 border-2 border-slate-200 hover:border-amber-300 transition">
+          📝 Notes
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyStateBox" class="hidden bg-white rounded-3xl p-10 text-center border-4 border-dashed border-amber-200 max-w-xl mx-auto my-8">
+      <div class="text-6xl mb-3">🧸</div>
+      <h3 class="font-display text-2xl font-bold text-slate-800">No items in this category yet!</h3>
+      <p class="text-slate-600 mt-1 text-sm sm:text-base">
+        Tap <strong>All Topics</strong> above or open <strong>Parent Setup</strong> to add new books, videos, pictures, or songs.
+      </p>
+    </div>
+
+    <!-- Learning Cards Grid -->
+    <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards rendered by JS -->
+    </div>
+  </main>
+
+  <!-- ==================== FULL-SCREEN KID-FRIENDLY MEDIA VIEWER MODAL ==================== -->
+  <div id="viewerModal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-md flex flex-col">
+    <!-- Top Kid-Friendly Bar -->
+    <div class="bg-white border-b-4 border-amber-300 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="viewerEmoji" class="text-3xl sm:text-4xl shrink-0">📘</span>
+        <div class="min-w-0">
+          <span id="viewerTopicBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+            Topic
+          </span>
+          <h2 id="viewerTitle" class="font-display text-lg sm:text-2xl font-bold text-slate-800 truncate">
+            Item Title
+          </h2>
+        </div>
+      </div>
+
+      <!-- Large Kid-Friendly Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          id="viewerEarnStarBtn"
+          type="button"
+          class="px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold text-sm sm:text-base shadow-md border-2 border-amber-500 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>⭐</span>
+          <span class="hidden sm:inline">I Finished!</span>
+        </button>
+
+        <button
+          id="closeViewerBtn"
+          type="button"
+          class="px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-base sm:text-lg shadow-md border-2 border-rose-600 transition active:scale-95 flex items-center gap-1.5"
+        >
+          <span>✖</span>
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Viewer Stage -->
+    <div id="viewerStage" class="flex-1 overflow-auto p-3 sm:p-6 flex items-center justify-center relative">
+      <!-- Dynamic viewer content injected here -->
+    </div>
+
+    <!-- Bottom Prev / Next Navigation Bar -->
+    <div class="bg-slate-800/95 border-t border-slate-700 px-4 py-3 flex items-center justify-between max-w-4xl w-full mx-auto sm:rounded-t-3xl shrink-0">
+      <button
+        id="prevItemBtn"
+        type="button"
+        class="px-5 py-2.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-sm sm:text-base transition active:scale-95 flex items-center gap-2"
+      >
+        <span>⬅️</span> Previous
+      </button>
+
+      <p id="viewerDescriptionFooter" class="hidden md:block text-slate-300 text-sm text-center max-w-md truncate px-4">
+        Description
+      </p>
+
+      <button
+        id="nextItemBtn"
+        type="button"
+        class="px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-sm sm:text-base transition active:scale-95 flex items-center gap-2"
+      >
+        Next <span>➡️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== GITHUB HOSTING GUIDE MODAL ==================== -->
+  <div id="githubGuideModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border-4 border-indigo-200 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-2xl font-bold text-slate-800 flex items-center gap-2">
+          <span>🐙</span> How to Host Free on GitHub Pages
+        </h3>
+        <button id="closeGithubGuideBtn" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">
+          ✖
+        </button>
+      </div>
+
+      <ol class="space-y-4 text-sm sm:text-base text-slate-700 list-decimal pl-5">
+        <li>
+          <strong>Create a free GitHub repository</strong> (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">kid-learning-hub</code>) and upload this <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> file to the root folder.
+        </li>
+        <li>
+          <strong>Create a <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/</code> folder</strong> in your repository and upload your kid's PDFs, MP4 videos, MP3 audio stories, and images there.
+        </li>
+        <li>
+          <strong>Add your items in Parent Setup</strong> using relative paths like <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/dinosaurs.pdf</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">media/abc-song.mp3</code>.
+        </li>
+        <li>
+          <strong>Click "Export config.json"</strong> and upload that <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">config.json</code> file into the root of your GitHub repository next to <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code>.
+        </li>
+        <li>
+          <strong>Turn on GitHub Pages:</strong> Go to your repo's <em>Settings → Pages → Source: Deploy from a branch (main)</em>. Open the link in Safari on your kid's iPhone/iPad and tap <strong>Share → Add to Home Screen</strong>!
+        </li>
+      </ol>
+
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900">
+        <strong>Note about local test uploads:</strong> Files uploaded directly via "Upload Local File" are stored in your current browser's IndexedDB so you can test right away. Before exporting <code class="bg-amber-100 px-1 rounded">config.json</code> for GitHub, make sure the file path matches where you put the file in your GitHub repo!
+      </div>
+
+      <div class="flex justify-end">
+        <button id="doneGithubGuideBtn" class="px-6 py-2.5 rounded-2xl bg-indigo-600 text-white font-display font-bold">
+          Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-semibold text-sm flex items-center gap-2 border border-slate-700">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------
+         1. INDEXEDDB HELPER (For Local File Testing in Browser)
+      ------------------------------------------------------------ */
+      const DB_NAME = 'KidLearnHubMediaDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'localFiles';
+
+      function openMediaDB() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async function saveBlobToDB(id, fileBlob, fileName, mimeType) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({ id, blob: fileBlob, fileName, mimeType });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getBlobFromDB(id) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteBlobFromDB(id) {
+        try {
+          const db = await openMediaDB();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+        } catch (err) {
+          console.warn('Could not delete local blob:', err);
+        }
+      }
+
+      /* ------------------------------------------------------------
+         2. SELF-CONTAINED DEMO ASSETS & DEFAULT SAMPLE LIBRARY
+         (Zero external network dependencies so samples always work!)
+      ------------------------------------------------------------ */
+      function createSamplePdfDataUri() {
+        // Minimal valid single-page PDF showing "Welcome to KidLearn Hub!"
+        const pdfText = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 612 792] /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+5 0 obj << /Length 265 >> stream
+BT
+/F1 28 Tf
+60 700 Td
+(Welcome to KidLearn Hub!) Tj
+/F1 16 Tf
+0 -45 Td
+(This is a sample built-in PDF storybook page.) Tj
+0 -30 Td
+(Parents can replace this with real PDF worksheets,) Tj
+0 -25 Td
+(picture books, or coloring pages in GitHub!) Tj
+0 -45 Td
+(Great job reading today!) Tj
+ET
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000229 00000 n 
+0000000297 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+614
+%%EOF`;
+        return 'data:application/pdf;base64,' + btoa(pdfText);
+      }
+
+      function createSampleSvgImageUri() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky)"/>
+          <circle cx="120" cy="90" r="3" fill="#fff"/>
+          <circle cx="280" cy="60" r="2" fill="#fde047"/>
+          <circle cx="650" cy="80" r="3" fill="#fff"/>
+          <circle cx="710" cy="180" r="2.5" fill="#bae6fd"/>
+          <circle cx="140" cy="250" r="70" fill="#f59e0b"/>
+          <circle cx="140" cy="250" r="84" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 8"/>
+          <circle cx="310" cy="250" r="26" fill="#38bdf8"/>
+          <path d="M298 242 Q312 235 322 248 Q310 262 296 254 Z" fill="#4ade80"/>
+          <circle cx="440" cy="250" r="20" fill="#f87171"/>
+          <ellipse cx="600" cy="250" rx="85" ry="22" fill="none" stroke="#fde68a" stroke-width="8" transform="rotate(-18 600 250)"/>
+          <circle cx="600" cy="250" r="42" fill="#fcd34d"/>
+          <text x="400" y="430" font-family="sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle">Our Solar System: Sun, Earth, Mars &amp; Saturn</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      // Generate a short cheerful Web Audio melody encoded as a WAV Data URI so the sample Audio card plays real music!
+      function createSampleWavDataUri() {
+        const sampleRate = 22050;
+        const notes = [
+          { freq: 523.25, dur: 0.25 }, // C5
+          { freq: 659.25, dur: 0.25 }, // E5
+          { freq: 783.99, dur: 0.25 }, // G5
+          { freq: 1046.5, dur: 0.45 }, // C6
+          { freq: 783.99, dur: 0.25 }, // G5
+          { freq: 1046.5, dur: 0.65 }  // C6
+        ];
+        const totalSamples = Math.floor(notes.reduce((sum, n) => sum + n.dur, 0) * sampleRate);
+        const buffer = new ArrayBuffer(44 + totalSamples * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + totalSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, totalSamples * 2, true);
+
+        let sampleIndex = 0;
+        notes.forEach((note) => {
+          const count = Math.floor(note.dur * sampleRate);
+          for (let i = 0; i < count; i++) {
+            const t = i / sampleRate;
+            const env = Math.min(1, i / 400) * Math.max(0, 1 - i / count);
+            const val = Math.sin(2 * Math.PI * note.freq * t) * 0.35 * env;
+            view.setInt16(44 + sampleIndex * 2, val * 32767, true);
+            sampleIndex++;
+          }
+        });
+
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return 'data:audio/wav;base64,' + btoa(binary);
+      }
+
+      const DEFAULT_CONFIG = {
+        hubTitle: 'KidLearn Hub',
+        hubSubtitle: 'Tap any card to explore, watch, read & listen!',
+        items: [
+          {
+            id: 'sample-pdf-1',
+            title: 'My First Space Storybook',
+            type: 'pdf',
+            topic: 'Reading',
+            emoji: '📕',
+            color: 'rose',
+            src: createSamplePdfDataUri(),
+            suggestedRepoPath: 'media/space-storybook.pdf',
+            description: 'Read a fun mini storybook right inside the built-in PDF reader!'
+          },
+          {
+            id: 'sample-img-1',
+            title: 'Solar System Poster',
+            type: 'image',
+            topic: 'Science',
+            emoji: '🪐',
+            color: 'sky',
+            src: createSampleSvgImageUri(),
+            suggestedRepoPath: 'media/solar-system.png',
+            description: 'Zoom in to explore the Sun, Earth, Mars, and Saturn\'s bright rings.'
+          },
+          {
+            id: 'sample-audio-1',
+            title: 'Happy Learning Chime',
+            type: 'audio',
+            topic: 'Music & Audio',
+            emoji: '🎵',
+            color: 'purple',
+            src: createSampleWavDataUri(),
+            suggestedRepoPath: 'media/story-time.mp3',
+            description: 'Tap the big Play button to listen with dancing sound bars!'
+          },
+          {
+            id: 'sample-video-1',
+            title: 'Space Rocket Launch (Video Demo)',
+            type: 'video',
+            topic: 'Science',
+            emoji: '🚀',
+            color: 'orange',
+            src: '',
+            suggestedRepoPath: 'media/rocket-launch.mp4',
+            isDemoVideo: true,
+            description: 'Watch an animated rocket countdown or replace with your own MP4 video.'
+          },
+          {
+            id: 'sample-note-1',
+            title: 'Fun Facts About Sea Turtles',
+            type: 'note',
+            topic: 'Art & Animals',
+            emoji: '🐢',
+            color: 'emerald',
+            src: '',
+            description: 'Sea turtles have lived in Earth\'s oceans for more than 100 million years! Unlike land tortoises, sea turtles cannot pull their heads or flippers inside their shells. They use their long front flippers like underwater wings to glide gracefully through the ocean.'
+          }
+        ]
+      };
+
+      /* ------------------------------------------------------------
+         3. APPLICATION STATE & COLOR THEMES
+      ------------------------------------------------------------ */
+      const STORAGE_KEY = 'kidlearn_hub_state_v1';
+      const STARS_KEY = 'kidlearn_hub_stars_v1';
+
+      const COLOR_THEMES = {
+        sky:     { cardBg: 'bg-sky-50',     border: 'border-sky-300',     badge: 'bg-sky-200 text-sky-900',       btn: 'bg-sky-500 hover:bg-sky-600 text-white' },
+        amber:   { cardBg: 'bg-amber-50',   border: 'border-amber-300',   badge: 'bg-amber-200 text-amber-900',   btn: 'bg-amber-500 hover:bg-amber-600 text-slate-900' },
+        emerald: { cardBg: 'bg-emerald-50', border: 'border-emerald-300', badge: 'bg-emerald-200 text-emerald-900', btn: 'bg-emerald-500 hover:bg-emerald-600 text-white' },
+        rose:    { cardBg: 'bg-rose-50',    border: 'border-rose-300',    badge: 'bg-rose-200 text-rose-900',     btn: 'bg-rose-500 hover:bg-rose-600 text-white' },
+        purple:  { cardBg: 'bg-purple-50',  border: 'border-purple-300',  badge: 'bg-purple-200 text-purple-900', btn: 'bg-purple-500 hover:bg-purple-600 text-white' },
+        orange:  { cardBg: 'bg-orange-50',  border: 'border-orange-300',  badge: 'bg-orange-200 text-orange-900', btn: 'bg-orange-500 hover:bg-orange-600 text-white' }
+      };
+
+      const TYPE_META = {
+        pdf:   { label: 'PDF Book',   icon: '📕', actionText: 'Read Book' },
+        video: { label: 'Video',      icon: '🎬', actionText: 'Watch Video' },
+        audio: { label: 'Audio',      icon: '🎧', actionText: 'Listen Now' },
+        image: { label: 'Picture',    icon: '🖼️', actionText: 'Look Closer' },
+        note:  { label: 'Story Note', icon: '📝', actionText: 'Read Note' }
+      };
+
+      let appState = {
+        hubTitle: DEFAULT_CONFIG.hubTitle,
+        hubSubtitle: DEFAULT_CONFIG.hubSubtitle,
+        items: [],
+        parentMode: false,
+        selectedTopic: 'All',
+        selectedType: 'all',
+        activeViewerIndex: -1,
+        stars: 0,
+        completedIds: [],
+        sourceInputMode: 'path' // 'path' or 'upload'
+      };
+
+      let activeObjectUrls = [];
+
+      /* ------------------------------------------------------------
+         4. INITIALIZATION (Loads config.json if hosted on GitHub,
+            merged with local browser edits)
+      ------------------------------------------------------------ */
+      async function initApp() {
+        // Load saved stars
+        try {
+          const savedStars = JSON.parse(localStorage.getItem(STARS_KEY) || 'null');
+          if (savedStars && typeof savedStars.stars === 'number') {
+            appState.stars = savedStars.stars;
+            appState.completedIds = Array.isArray(savedStars.completedIds) ? savedStars.completedIds : [];
+          }
+        } catch (e) {}
+
+        // 1. Check localStorage first
+        const savedLocal = localStorage.getItem(STORAGE_KEY);
+        if (savedLocal) {
+          try {
+            const parsed = JSON.parse(savedLocal);
+            appState.hubTitle = parsed.hubTitle || DEFAULT_CONFIG.hubTitle;
+            appState.hubSubtitle = parsed.hubSubtitle || DEFAULT_CONFIG.hubSubtitle;
+            appState.items = Array.isArray(parsed.items) ? parsed.items : [];
+          } catch (e) {
+            appState.items = [...DEFAULT_CONFIG.items];
+          }
+        } else {
+          // 2. Try fetching ./config.json (when hosted on GitHub Pages)
+          try {
+            const resp = await fetch('./config.json', { cache: 'no-store' });
+            if (resp.ok) {
+              const remoteConfig = await resp.json();
+              appState.hubTitle = remoteConfig.hubTitle || DEFAULT_CONFIG.hubTitle;
+              appState.hubSubtitle = remoteConfig.hubSubtitle || DEFAULT_CONFIG.hubSubtitle;
+              appState.items = Array.isArray(remoteConfig.items) ? remoteConfig.items : [...DEFAULT_CONFIG.items];
+            } else {
+              appState.items = [...DEFAULT_CONFIG.items];
+            }
+          } catch (err) {
+            // Fallback to built-in demo items
+            appState.items = [...DEFAULT_CONFIG.items];
+          }
+        }
+
+        syncHeaderUI();
+        renderAll();
+        bindEvents();
+      }
+
+      function persistState() {
+        const toSave = {
+          hubTitle: appState.hubTitle,
+          hubSubtitle: appState.hubSubtitle,
+          items: appState.items
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      }
+
+      function persistStars() {
+        localStorage.setItem(STARS_KEY, JSON.stringify({
+          stars: appState.stars,
+          completedIds: appState.completedIds
+        }));
+      }
+
+      function showToast(message, icon = '✅') {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastMessage').textContent = message;
+        document.getElementById('toastIcon').textContent = icon;
+        banner.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+      }
+
+      /* ------------------------------------------------------------
+         5. RENDERING TOPICS & CARDS
+      ------------------------------------------------------------ */
+      function syncHeaderUI() {
+        document.getElementById('hubTitleDisplay').textContent = appState.hubTitle;
+        document.getElementById('hubSubtitleDisplay').textContent = appState.hubSubtitle;
+        document.getElementById('hubTitleInput').value = appState.hubTitle;
+        document.getElementById('hubSubtitleInput').value = appState.hubSubtitle;
+        document.getElementById('starCountText').textContent = appState.stars;
+      }
+
+      function getFilteredItems() {
+        return appState.items.filter((item) => {
+          const topicMatch = appState.selectedTopic === 'All' || item.topic === appState.selectedTopic;
+          const typeMatch = appState.selectedType === 'all' || item.type === appState.selectedType;
+          return topicMatch && typeMatch;
+        });
+      }
+
+      function renderTopicPills() {
+        const bar = document.getElementById('topicFilterBar');
+        const topics = ['All', ...new Set(appState.items.map((i) => i.topic).filter(Boolean))];
+        if (!topics.includes(appState.selectedTopic)) {
+          appState.selectedTopic = 'All';
+        }
+
+        bar.innerHTML = topics
+          .map((topic) => {
+            const isActive = appState.selectedTopic === topic;
+            const activeClasses = isActive
+              ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-md scale-105'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300';
+            return `
+              <button
+                type="button"
+                data-topic="${escapeHtml(topic)}"
+                class="topic-pill shrink-0 px-4 py-2 rounded-2xl font-display font-bold text-sm sm:text-base border-2 transition ${activeClasses}"
+              >
+                ${topic === 'All' ? '✨ All Subjects' : escapeHtml(topic)}
+              </button>
+            `;
+          })
+          .join('');
+
+        bar.querySelectorAll('.topic-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.selectedTopic = btn.getAttribute('data-topic');
+            renderAll();
+          });
+        });
+      }
+
+      function renderCards() {
+        const grid = document.getElementById('cardsGrid');
+        const emptyBox = document.getElementById('emptyStateBox');
+        const filtered = getFilteredItems();
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+        emptyBox.classList.add('hidden');
+
+        grid.innerHTML = filtered
+          .map((item) => {
+            const theme = COLOR_THEMES[item.color] || COLOR_THEMES.sky;
+            const tMeta = TYPE_META[item.type] || TYPE_META.note;
+            const isDone = appState.completedIds.includes(item.id);
+            const isLocalOnly = Boolean(item.localBlobId);
+
+            return `
+              <article
+                data-item-id="${escapeHtml(item.id)}"
+                class="learning-card group relative rounded-3xl ${theme.cardBg} border-4 ${theme.border} p-5 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between cursor-pointer active:scale-[0.99]"
+              >
+                <!-- Top Row: Emoji Avatar + Badges -->
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <div class="w-16 h-16 rounded-2xl bg-white border-2 ${theme.border} shadow-sm flex items-center justify-center text-4xl group-hover:scale-110 transition-transform">
+                      ${escapeHtml(item.emoji || tMeta.icon)}
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1.5">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold ${theme.badge}">
+                        ${escapeHtml(item.topic || 'General')}
+                      </span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/90 text-slate-600 border border-slate-200">
+                        ${tMeta.icon} ${tMeta.label}
+                      </span>
+                      ${isDone ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-300 text-amber-950">⭐ Done!</span>' : ''}
+                    </div>
+                  </div>
+
+                  <!-- Title & Description -->
+                  <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-snug mb-1.5">
+                    ${escapeHtml(item.title)}
+                  </h3>
+                  <p class="text-sm text-slate-600 line-clamp-2 mb-4">
+                    ${escapeHtml(item.description || 'Tap to open and explore!')}
+                  </p>
+                </div>
+
+                <!-- Bottom Action Button -->
+                <div class="space-y-2 pt-2">
+                  <div class="w-full py-3 px-4 rounded-2xl ${theme.btn} font-display font-bold text-base text-center shadow-sm flex items-center justify-center gap-2">
+                    <span>${tMeta.icon}</span>
+                    <span>${tMeta.actionText}</span>
+                  </div>
+
+                  <!-- Parent Mode Controls (Only visible in Parent Setup) -->
+                  ${appState.parentMode ? `
+                    <div class="parent-card-controls pt-2 border-t-2 border-dashed border-slate-300 flex items-center justify-between gap-2 text-xs" onclick="event.stopPropagation()">
+                      <span class="truncate font-mono text-slate-500 max-w-[65%]" title="${escapeHtml(item.src || 'Built-in Note')}">
+                        ${isLocalOnly ? '💻 Local Browser File' : escapeHtml(item.src || item.suggestedRepoPath || 'Note')}
+                      </span>
+                      <button
+                        type="button"
+                        data-delete-id="${escapeHtml(item.id)}"
+                        class="delete-item-btn px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition"
+                      >
+                        🗑️ Remove
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Card click -> Open Rich Viewer
+        grid.querySelectorAll('.learning-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const id = card.getAttribute('data-item-id');
+            const filteredList = getFilteredItems();
+            const idx = filteredList.findIndex((i) => i.id === id);
+            if (idx !== -1) openViewer(idx);
+          });
+        });
+
+        // Parent delete button
+        grid.querySelectorAll('.delete-item-btn').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-delete-id');
+            const target = appState.items.find((i) => i.id === id);
+            if (target && target.localBlobId) {
+              await deleteBlobFromDB(target.localBlobId);
+            }
+            appState.items = appState.items.filter((i) => i.id !== id);
+            persistState();
+            renderAll();
+            showToast('Card removed from library', '🗑️');
+          });
+        });
+      }
+
+      function renderAll() {
+        renderTopicPills();
+        renderCards();
+      }
+
+      /* ------------------------------------------------------------
+         6. RICH BUILT-IN FULL-SCREEN VIEWER
+      ------------------------------------------------------------ */
+      function cleanupViewerResources() {
+        activeObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+        activeObjectUrls = [];
+        if (window._demoRocketAnimId) {
+          cancelAnimationFrame(window._demoRocketAnimId);
+          window._demoRocketAnimId = null;
+        }
+      }
+
+      async function resolveMediaSource(item) {
+        if (item.localBlobId) {
+          const record = await getBlobFromDB(item.localBlobId);
+          if (record && record.blob) {
+            const objUrl = URL.createObjectURL(record.blob);
+            activeObjectUrls.push(objUrl);
+            return objUrl;
+          }
+        }
+        return item.src || '';
+      }
+
+      async function openViewer(filteredIndex) {
+        cleanupViewerResources();
+        const filteredList = getFilteredItems();
+        if (filteredIndex < 0 || filteredIndex >= filteredList.length) return;
+
+        appState.activeViewerIndex = filteredIndex;
+        const item = filteredList[filteredIndex];
+
+        const modal = document.getElementById('viewerModal');
+        const stage = document.getElementById('viewerStage');
+
+        document.getElementById('viewerEmoji').textContent = item.emoji || '🌟';
+        document.getElementById('viewerTopicBadge').textContent = item.topic || 'Learning';
+        document.getElementById('viewerTitle').textContent = item.title;
+        document.getElementById('viewerDescriptionFooter').textContent = item.description || '';
+
+        // Update Star button state
+        const starBtn = document.getElementById('viewerEarnStarBtn');
+        const alreadyEarned = appState.completedIds.includes(item.id);
+        starBtn.innerHTML = alreadyEarned
+          ? '<span>🌟</span><span class="hidden sm:inline">Star Earned!</span>'
+          : '<span>⭐</span><span class="hidden sm:inline">I Finished!</span>';
+
+        // Update Prev/Next button states
+        document.getElementById('prevItemBtn').disabled = filteredIndex === 0;
+        document.getElementById('prevItemBtn').classList.toggle('opacity-40', filteredIndex === 0);
+        document.getElementById('nextItemBtn').disabled = filteredIndex === filteredList.length - 1;
+        document.getElementById('nextItemBtn').classList.toggle('opacity-40', filteredIndex === filteredList.length - 1);
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        stage.innerHTML = '<div class="text-white font-display text-xl animate-pulse">Loading...</div>';
+        const resolvedUrl = await resolveMediaSource(item);
+
+        // Render appropriate viewer based on type
+        if (item.type === 'pdf') {
+          renderPdfViewer(stage, resolvedUrl, item);
+        } else if (item.type === 'video') {
+          renderVideoViewer(stage, resolvedUrl, item);
+        } else if (item.type === 'audio') {
+          renderAudioViewer(stage, resolvedUrl, item);
+        } else if (item.type === 'image') {
+          renderImageViewer(stage, resolvedUrl, item);
+        } else {
+          renderNoteViewer(stage, item);
+        }
+      }
+
+      function closeViewer() {
+        cleanupViewerResources();
+        document.getElementById('viewerModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        appState.activeViewerIndex = -1;
+      }
+
+      // 6A. Embedded PDF Viewer (with Safari fallback link)
+      function renderPdfViewer(stage, url, item) {
+        if (!url) {
+          stage.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center max-w-md"><p class="font-display text-xl font-bold text-slate-800">No PDF file path set yet.</p></div>`;
+          return;
+        }
+        stage.innerHTML = `
+          <div class="w-full h-full max-w-5xl flex flex-col gap-3">
+            <div class="flex items-center justify-between bg-slate-800 text-white px-4 py-2 rounded-2xl text-xs sm:text-sm">
+              <span>📕 Pinch or scroll to read pages</span>
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-bold hover:bg-amber-300 transition">
+                ↗ Open Full PDF Tab
+              </a>
+            </div>
+            <iframe
+              src="${escapeHtml(url)}"
+              title="${escapeHtml(item.title)}"
+              class="w-full flex-1 rounded-2xl bg-white border-4 border-slate-700 shadow-2xl min-h-[60vh]"
+            ></iframe>
+          </div>
+        `;
+      }
+
+      // 6B. Custom Large-Control HTML5 Video Player (+ Built-in Rocket Canvas Demo if sample)
+      function renderVideoViewer(stage, url, item) {
+        if (item.isDemoVideo && !url) {
+          stage.innerHTML = `
+            <div class="w-full max-w-3xl bg-slate-950 rounded-3xl border-4 border-sky-400 overflow-hidden shadow-2xl flex flex-col">
+              <canvas id="demoRocketCanvas" class="w-full aspect-video block bg-slate-900"></canvas>
+              <div class="p-4 bg-slate-800 flex items-center justify-between text-white">
+                <span class="font-display text-base sm:text-lg">🚀 Interactive Rocket Launch Preview</span>
+                <span class="text-xs bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full">Add your own .mp4 in Parent Setup!</span>
+              </div>
+            </div>
+          `;
+          startRocketDemoCanvas();
+          return;
+        }
+
+        stage.innerHTML = `
+          <div class="w-full max-w-4xl bg-black rounded-3xl border-4 border-sky-400 overflow-hidden shadow-2xl flex flex-col">
+            <video
+              id="kidVideoPlayer"
+              src="${escapeHtml(url)}"
+              controls
+              playsinline
+              class="w-full max-h-[65vh] bg-black"
+            ></video>
+            <div class="p-3 sm:p-4 bg-slate-800 flex flex-wrap items-center justify-center gap-3">
+              <button type="button" id="vidRewindBtn" class="px-4 py-2.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-sm sm:text-base active:scale-95">
+                ⏪ -10s
+              </button>
+              <button type="button" id="vidPlayPauseBtn" class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base sm:text-lg shadow-md active:scale-95">
+                ⏯️ Play / Pause
+              </button>
+              <button type="button" id="vidForwardBtn" class="px-4 py-2.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-sm sm:text-base active:scale-95">
+                +10s ⏩
+              </button>
+            </div>
+          </div>
+        `;
+
+        const vid = document.getElementById('kidVideoPlayer');
+        document.getElementById('vidPlayPauseBtn').addEventListener('click', () => {
+          if (vid.paused) vid.play(); else vid.pause();
+        });
+        document.getElementById('vidRewindBtn').addEventListener('click', () => {
+          vid.currentTime = Math.max(0, vid.currentTime - 10);
+        });
+        document.getElementById('vidForwardBtn').addEventListener('click', () => {
+          vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 10);
+        });
+      }
+
+      function startRocketDemoCanvas() {
+        const canvas = document.getElementById('demoRocketCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let yOffset = 0;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width || 640;
+          canvas.height = rect.height || 360;
+        }
+        resize();
+
+        function draw() {
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, w, h);
+
+          // Moving stars
+          ctx.fillStyle = '#ffffff';
+          for (let i = 0; i < 35; i++) {
+            const sx = ((i * 97) % w);
+            const sy = ((i * 53 + yOffset * 2.5) % h);
+            ctx.beginPath();
+            ctx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const cx = w / 2;
+          const cy = h / 2 + Math.sin(yOffset * 0.06) * 14;
+
+          // Flame
+          ctx.fillStyle = yOffset % 6 < 3 ? '#f97316' : '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(cx - 18, cy + 45);
+          ctx.lineTo(cx + 18, cy + 45);
+          ctx.lineTo(cx, cy + 85 + (yOffset % 10));
+          ctx.closePath();
+          ctx.fill();
+
+          // Rocket Body
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 28, 55, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Nose Cone
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.moveTo(cx - 22, cy - 32);
+          ctx.lineTo(cx + 22, cy - 32);
+          ctx.lineTo(cx, cy - 72);
+          ctx.closePath();
+          ctx.fill();
+
+          // Window
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(cx, cy - 8, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          yOffset += 1;
+          window._demoRocketAnimId = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      // 6C. Visual Audio Player with Animated Equalizer & Huge Play Button
+      function renderAudioViewer(stage, url, item) {
+        stage.innerHTML = `
+          <div id="audioPlayerCard" class="w-full max-w-lg bg-gradient-to-br from-purple-600 via-indigo-600 to-sky-600 rounded-3xl p-8 text-white text-center shadow-2xl border-4 border-purple-300 space-y-6">
+            <div class="w-28 h-28 mx-auto rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-6xl shadow-inner border-2 border-white/40">
+              ${escapeHtml(item.emoji || '🎧')}
+            </div>
+
+            <div>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold">${escapeHtml(item.title)}</h3>
+              <p class="text-purple-100 text-sm sm:text-base mt-1">${escapeHtml(item.description || 'Tap Play to listen!')}</p>
+            </div>
+
+            <!-- Animated Equalizer Bars -->
+            <div id="eqContainer" class="h-16 flex items-end justify-center gap-2.5 px-8">
+              <div class="eq-bar-1 w-4 bg-amber-300 rounded-full h-1/4 transition-all"></div>
+              <div class="eq-bar-2 w-4 bg-emerald-300 rounded-full h-2/4 transition-all"></div>
+              <div class="eq-bar-3 w-4 bg-rose-300 rounded-full h-1/3 transition-all"></div>
+              <div class="eq-bar-4 w-4 bg-sky-300 rounded-full h-3/4 transition-all"></div>
+              <div class="eq-bar-5 w-4 bg-amber-300 rounded-full h-1/4 transition-all"></div>
+            </div>
+
+            <!-- Big Kid-Friendly Play / Pause Button -->
+            <div class="flex items-center justify-center gap-4">
+              <button
+                id="bigAudioToggleBtn"
+                type="button"
+                class="px-8 py-4 rounded-3xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-xl sm:text-2xl shadow-xl border-4 border-white transition active:scale-95 flex items-center gap-3"
+              >
+                <span id="bigAudioIcon">▶️</span>
+                <span id="bigAudioLabel">Play Sound</span>
+              </button>
+            </div>
+
+            <audio id="kidAudioEl" src="${escapeHtml(url)}" preload="auto"></audio>
+          </div>
+        `;
+
+        const audio = document.getElementById('kidAudioEl');
+        const btn = document.getElementById('bigAudioToggleBtn');
+        const icon = document.getElementById('bigAudioIcon');
+        const label = document.getElementById('bigAudioLabel');
+        const eq = document.getElementById('eqContainer');
+
+        btn.addEventListener('click', () => {
+          if (audio.paused) {
+            audio.play().catch(() => showToast('Tap again to start audio', '🔊'));
+          } else {
+            audio.pause();
+          }
+        });
+
+        audio.addEventListener('play', () => {
+          icon.textContent = '⏸️';
+          label.textContent = 'Pause';
+          eq.classList.add('eq-playing');
+        });
+        audio.addEventListener('pause', () => {
+          icon.textContent = '▶️';
+          label.textContent = 'Play Sound';
+          eq.classList.remove('eq-playing');
+        });
+        audio.addEventListener('ended', () => {
+          icon.textContent = '🔁';
+          label.textContent = 'Play Again';
+          eq.classList.remove('eq-playing');
+        });
+      }
+
+      // 6D. High-Res Image Viewer with Zoom Toggle
+      function renderImageViewer(stage, url, item) {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center justify-center max-w-5xl w-full gap-4">
+            <div class="overflow-auto max-h-[70vh] rounded-3xl border-4 border-white shadow-2xl bg-slate-950 p-2">
+              <img
+                id="kidZoomableImg"
+                src="${escapeHtml(url)}"
+                alt="${escapeHtml(item.title)}"
+                class="max-h-[65vh] w-auto object-contain rounded-2xl transition-transform duration-300 cursor-zoom-in"
+              />
+            </div>
+            <button
+              id="toggleImgZoomBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-2xl bg-white hover:bg-amber-100 text-slate-800 font-display font-bold text-sm sm:text-base shadow-md transition"
+            >
+              🔍 Tap Picture to Zoom In / Out
+            </button>
+          </div>
+        `;
+
+        const img = document.getElementById('kidZoomableImg');
+        const btn = document.getElementById('toggleImgZoomBtn');
+        let zoomed = false;
+
+        function toggleZoom() {
+          zoomed = !zoomed;
+          img.style.transform = zoomed ? 'scale(1.65)' : 'scale(1)';
+          img.style.cursor = zoomed ? 'zoom-out' : 'zoom-in';
+          btn.textContent = zoomed ? '🔎 Zoom Out' : '🔍 Zoom In Closer';
+        }
+
+        img.addEventListener('click', toggleZoom);
+        btn.addEventListener('click', toggleZoom);
+      }
+
+      // 6E. Clean Kid-Friendly Story / Note Reader (with Text-to-Speech Read Aloud!)
+      function renderNoteViewer(stage, item) {
+        const paragraphs = (item.description || 'No text added yet.')
+          .split('\n')
+          .filter((p) => p.trim() !== '')
+          .map((p) => `<p class="mb-4 leading-relaxed">${escapeHtml(p)}</p>`)
+          .join('');
+
+        stage.innerHTML = `
+          <div class="bg-amber-50 rounded-3xl max-w-2xl w-full p-6 sm:p-10 border-4 border-amber-300 shadow-2xl text-slate-800 space-y-6">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-amber-200 pb-4">
+              <div class="flex items-center gap-3">
+                <span class="text-4xl">${escapeHtml(item.emoji || '📝')}</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+              </div>
+              <button
+                id="readAloudBtn"
+                type="button"
+                class="shrink-0 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-sm shadow-sm active:scale-95"
+              >
+                🗣️ Read to Me
+              </button>
+            </div>
+            <div class="text-lg sm:text-xl font-medium text-slate-800">
+              ${paragraphs}
+            </div>
+          </div>
+        `;
+
+        const readBtn = document.getElementById('readAloudBtn');
+        readBtn.addEventListener('click', () => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(`${item.title}. ${item.description}`);
+            utter.rate = 0.92;
+            utter.pitch = 1.08;
+            window.speechSynthesis.speak(utter);
+            showToast('Reading story aloud!', '🗣️');
+          } else {
+            showToast('Read aloud not supported in this browser', 'ℹ️');
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------
+         7. PARENT SETUP, EXPORT CONFIG.JSON & EVENT WIRING
+      ------------------------------------------------------------ */
+      function bindEvents() {
+        // Toggle Parent Setup Drawer
+        const toggleParentBtn = document.getElementById('toggleParentModeBtn');
+        const parentPanel = document.getElementById('parentSetupPanel');
+        toggleParentBtn.addEventListener('click', () => {
+          appState.parentMode = !appState.parentMode;
+          parentPanel.classList.toggle('hidden', !appState.parentMode);
+          document.getElementById('parentBtnIcon').textContent = appState.parentMode ? '🔓' : '🔒';
+          document.getElementById('parentBtnText').textContent = appState.parentMode ? 'Done Setup' : 'Parent Setup';
+          toggleParentBtn.classList.toggle('bg-indigo-600', appState.parentMode);
+          toggleParentBtn.classList.toggle('text-white', appState.parentMode);
+          toggleParentBtn.classList.toggle('border-indigo-700', appState.parentMode);
+          renderCards();
+        });
+
+        // Type Filter Pills
+        document.querySelectorAll('#typeFilterBar .type-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.selectedType = btn.getAttribute('data-type');
+            document.querySelectorAll('#typeFilterBar .type-pill').forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('bg-slate-800', active);
+              b.classList.toggle('text-white', active);
+              b.classList.toggle('bg-white', !active);
+              b.classList.toggle('text-slate-700', !active);
+            });
+            renderAll();
+          });
+        });
+
+        // Source Tabs (GitHub Repo Path vs Local File Test Upload)
+        const tabPath = document.getElementById('sourceTabPath');
+        const tabUpload = document.getElementById('sourceTabUpload');
+        const pathContainer = document.getElementById('sourcePathContainer');
+        const uploadContainer = document.getElementById('sourceUploadContainer');
+
+        tabPath.addEventListener('click', () => {
+          appState.sourceInputMode = 'path';
+          tabPath.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+          tabUpload.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          pathContainer.classList.remove('hidden');
+          uploadContainer.classList.add('hidden');
+        });
+
+        tabUpload.addEventListener('click', () => {
+          appState.sourceInputMode = 'upload';
+          tabUpload.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+          tabPath.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          uploadContainer.classList.remove('hidden');
+          pathContainer.classList.add('hidden');
+        });
+
+        // Auto-suggest emoji when changing content type
+        document.getElementById('itemType').addEventListener('change', (e) => {
+          const map = { pdf: '📕', video: '🎬', audio: '🎧', image: '🖼️', note: '📝' };
+          document.getElementById('itemEmoji').value = map[e.target.value] || '🌟';
+        });
+
+        // Local file selection label feedback
+        document.getElementById('itemLocalFile').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            document.getElementById('uploadedFileNameLabel').textContent = `Selected: ${file.name}`;
+            if (!document.getElementById('itemTitle').value.trim()) {
+              document.getElementById('itemTitle').value = file.name.replace(/\.[^/.]+$/, '');
+            }
+          }
+        });
+
+        // Add Item Form Submission
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = document.getElementById('itemTitle').value.trim();
+          const type = document.getElementById('itemType').value;
+          const topic = document.getElementById('itemTopic').value.trim() || 'General';
+          const emoji = document.getElementById('itemEmoji').value.trim() || '🌟';
+          const color = document.getElementById('itemColor').value;
+          const description = document.getElementById('itemDescription').value.trim();
+
+          const newItem = {
+            id: 'item-' + Date.now(),
+            title,
+            type,
+            topic,
+            emoji,
+            color,
+            description,
+            src: ''
+          };
+
+          if (type !== 'note') {
+            if (appState.sourceInputMode === 'upload') {
+              const fileInput = document.getElementById('itemLocalFile');
+              const file = fileInput.files[0];
+              if (!file) {
+                showToast('Please select a file or enter a GitHub path', '⚠️');
+                return;
+              }
+              const blobId = 'blob-' + Date.now();
+              await saveBlobToDB(blobId, file, file.name, file.type);
+              newItem.localBlobId = blobId;
+              newItem.src = `media/${file.name}`;
+            } else {
+              const rawSrc = document.getElementById('itemSrc').value.trim();
+              if (!rawSrc) {
+                showToast('Please enter a file path (e.g., media/lesson.pdf)', '⚠️');
+                return;
+              }
+              newItem.src = rawSrc;
+            }
+          }
+
+          appState.items.unshift(newItem);
+          persistState();
+          renderAll();
+
+          // Reset form
+          e.target.reset();
+          document.getElementById('itemEmoji').value = '📕';
+          document.getElementById('uploadedFileNameLabel').textContent = 'Tap to choose PDF, Video, Audio, or Image';
+          showToast(`Added "${title}" to KidLearn Hub!`, '🎉');
+        });
+
+        // Update Hub Title & Subtitle
+        document.getElementById('saveAppearanceBtn').addEventListener('click', () => {
+          appState.hubTitle = document.getElementById('hubTitleInput').value.trim() || 'KidLearn Hub';
+          appState.hubSubtitle = document.getElementById('hubSubtitleInput').value.trim() || 'Tap any card to explore!';
+          persistState();
+          syncHeaderUI();
+          showToast('Header updated!', '🎨');
+        });
+
+        // Export config.json for GitHub Pages
+        document.getElementById('exportConfigBtn').addEventListener('click', () => {
+          const cleanItems = appState.items.map((item) => {
+            const copy = { ...item };
+            delete copy.localBlobId; // Keep config.json clean & portable for GitHub
+            if (copy.suggestedRepoPath && (!copy.src || copy.src.startsWith('data:'))) {
+              copy.src = copy.suggestedRepoPath;
+            }
+            return copy;
+          });
+
+          const exportPayload = {
+            hubTitle: appState.hubTitle,
+            hubSubtitle: appState.hubSubtitle,
+            updatedAt: new Date().toISOString(),
+            items: cleanItems
+          };
+
+          const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'config.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Downloaded config.json! Commit it to your GitHub repo.', '💾');
+        });
+
+        // Import config.json
+        document.getElementById('importConfigInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!Array.isArray(parsed.items)) throw new Error('Invalid config format');
+              appState.hubTitle = parsed.hubTitle || appState.hubTitle;
+              appState.hubSubtitle = parsed.hubSubtitle || appState.hubSubtitle;
+              appState.items = parsed.items;
+              persistState();
+              syncHeaderUI();
+              renderAll();
+              showToast('Imported config.json successfully!', '📥');
+            } catch (err) {
+              showToast('Invalid config.json file', '❌');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Restore Demo Samples
+        document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
+          appState.items = [...DEFAULT_CONFIG.items];
+          persistState();
+          renderAll();
+          showToast('Sample learning cards restored!', '🔄');
+        });
+
+        // Reset Stars
+        document.getElementById('resetStarsBtn').addEventListener('click', () => {
+          appState.stars = 0;
+          appState.completedIds = [];
+          persistStars();
+          syncHeaderUI();
+          renderCards();
+          showToast('Star counter reset to 0', '⭐');
+        });
+
+        // Viewer Controls
+        document.getElementById('closeViewerBtn').addEventListener('click', () => {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          closeViewer();
+        });
+
+        document.getElementById('prevItemBtn').addEventListener('click', () => {
+          if (appState.activeViewerIndex > 0) openViewer(appState.activeViewerIndex - 1);
+        });
+
+        document.getElementById('nextItemBtn').addEventListener('click', () => {
+          const list = getFilteredItems();
+          if (appState.activeViewerIndex < list.length - 1) openViewer(appState.activeViewerIndex + 1);
+        });
+
+        document.getElementById('viewerEarnStarBtn').addEventListener('click', () => {
+          const list = getFilteredItems();
+          const item = list[appState.activeViewerIndex];
+          if (!item) return;
+          if (!appState.completedIds.includes(item.id)) {
+            appState.completedIds.push(item.id);
+            appState.stars += 1;
+            persistStars();
+            syncHeaderUI();
+            renderCards();
+            document.getElementById('viewerEarnStarBtn').innerHTML = '<span>🌟</span><span class="hidden sm:inline">Star Earned!</span>';
+            showToast('Awesome job! You earned a Star! ⭐', '🎉');
+          } else {
+            showToast('You already earned the star for this one!', '🌟');
+          }
+        });
+
+        // GitHub Guide Modal
+        document.getElementById('openGithubGuideBtn').addEventListener('click', () => {
+          document.getElementById('githubGuideModal').classList.remove('hidden');
+        });
+        document.getElementById('closeGithubGuideBtn').addEventListener('click', () => {
+          document.getElementById('githubGuideModal').classList.add('hidden');
+        });
+        document.getElementById('doneGithubGuideBtn').addEventListener('click', () => {
+          document.getElementById('githubGuideModal').classList.add('hidden');
+        });
+
+        // Keyboard Escape closes modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && appState.activeViewerIndex !== -1) {
+            closeViewer();
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      window.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
