@@ -1,7 +1,7 @@
 {
   "hubTitle": "KidLearn Hub",
   "hubSubtitle": "Tap any card to explore, watch, read & listen!",
-  "updatedAt": "2026-12-14T03:30:38.571Z",
+  "updatedAt": "2026-12-14T03:31:05.606Z",
   "items": [
     {
       "id": "item-1797219018771",
@@ -25,9 +25,9 @@
     },
     {
       "id": "item-1797218486292",
-      "title": "School Prayer",
+      "title": "School Prayer - Lyrics",
       "type": "pdf",
-      "topic": "Prayer",
+      "topic": "Prayer Song",
       "emoji": "📕",
       "color": "orange",
       "src": "media/hari-school-prayers-2026-27.pdf",
