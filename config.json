@@ -1,8 +1,18 @@
 {
   "hubTitle": "KidLearn Hub",
   "hubSubtitle": "Tap any card to explore, watch, read & listen!",
-  "updatedAt": "2026-12-14T03:26:53.923Z",
+  "updatedAt": "2026-12-14T03:28:06.799Z",
   "items": [
+    {
+      "id": "item-1797218886799",
+      "title": "Gayathri Mantra",
+      "type": "video",
+      "topic": "Song",
+      "emoji": "🎬",
+      "color": "orange",
+      "src": "media/gayathri-mantra.mp4",
+      "description": ""
+    },
     {
       "id": "item-1797218486292",
       "title": "School Prayer",
