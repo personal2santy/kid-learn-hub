@@ -1,15 +1,15 @@
 {
   "hubTitle": "KidLearn Hub",
   "hubSubtitle": "Tap any card to explore, watch, read & listen!",
-  "updatedAt": "2026-12-14T03:21:26.293Z",
+  "updatedAt": "2026-12-14T03:25:27.890Z",
   "items": [
     {
       "id": "item-1797218486292",
       "title": "Cultural",
       "type": "pdf",
-      "topic": "India Train",
+      "topic": "School Prayer",
       "emoji": "📕",
-      "color": "rose",
+      "color": "orange",
       "src": "media/hari-school-prayers-2026-27.pdf",
       "description": ""
     }
