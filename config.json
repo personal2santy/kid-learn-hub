@@ -1,8 +1,18 @@
 {
   "hubTitle": "KidLearn Hub",
   "hubSubtitle": "Tap any card to explore, watch, read & listen!",
-  "updatedAt": "2026-12-14T03:31:05.606Z",
+  "updatedAt": "2026-12-14T03:31:51.233Z",
   "items": [
+    {
+      "id": "item-1797219111233",
+      "title": "HARI Calendar 2026 27",
+      "type": "pdf",
+      "topic": "Calendar",
+      "emoji": "📕",
+      "color": "rose",
+      "src": "media/hari-calendar-2026-27.pdf",
+      "description": ""
+    },
     {
       "id": "item-1797219018771",
       "title": "Hum Honge Kaamiyab",
