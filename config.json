@@ -1,8 +1,18 @@
 {
   "hubTitle": "KidLearn Hub",
   "hubSubtitle": "Tap any card to explore, watch, read & listen!",
-  "updatedAt": "2026-12-14T03:28:06.799Z",
+  "updatedAt": "2026-12-14T03:30:18.772Z",
   "items": [
+    {
+      "id": "item-1797219018771",
+      "title": "Hum Honge Kaamiyab",
+      "type": "video",
+      "topic": "Prayer Song",
+      "emoji": "🎬",
+      "color": "orange",
+      "src": "media/hum-honge-kamiyaab.mp4",
+      "description": ""
+    },
     {
       "id": "item-1797218886799",
       "title": "Gayathri Mantra",
